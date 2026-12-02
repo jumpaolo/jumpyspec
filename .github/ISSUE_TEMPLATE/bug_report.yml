@@ -1,0 +1,72 @@
+name: Problem report
+description: Report something that does not work as documented.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Use synthetic examples and remove private data,
+        such as project names, paths, credentials, and document content, from
+        everything you paste here.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened
+      description: What you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The smallest sequence of requests or commands that shows the problem.
+      placeholder: |
+        1. Install JumpySpec with ...
+        2. Ask the agent to ...
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: agent
+    attributes:
+      label: Agent and version
+      placeholder: e.g. Claude Code 2.1.278, Codex CLI 0.163.0
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Operating system
+      placeholder: e.g. macOS 26 arm64, Ubuntu 24.04, Windows 11
+    validations:
+      required: true
+  - type: input
+    id: python
+    attributes:
+      label: Python version
+      placeholder: e.g. 3.12.11
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: JumpySpec version or revision
+      placeholder: e.g. 0.1.0 or a commit hash
+    validations:
+      required: true
+  - type: dropdown
+    id: route
+    attributes:
+      label: Installation route
+      options:
+        - From GitHub through the agent's plugin manager
+        - From a local clone
+        - Other (describe in the steps)
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output or error
+      description: Relevant output, with private data removed.
+      render: text

@@ -1,0 +1,7 @@
+interface:
+  display_name: "Project Issue Tracker"
+  short_description: "Track project issues, triage, evidence, and resolution"
+  default_prompt: "Use $project-issue-tracker to initialize the issue registry or manage a project issue under _docs."
+
+policy:
+  allow_implicit_invocation: true

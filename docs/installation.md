@@ -1,0 +1,278 @@
+# Installation and local use
+
+JumpySpec is a native plugin containing nine reusable skills. The plugin name
+and repository marketplace name are both `jumpyspec`.
+
+This is a preview guide. Use a revision containing `plugin.json`, `skills/`,
+and the provider manifests/catalogs. An older bootstrap branch cannot be
+installed with these instructions. Repository access and public marketplace
+listing are separate: these instructions do not imply that JumpySpec has
+been admitted to an official public marketplace.
+
+## Prerequisites
+
+Install and sign in to your agent using its official setup instructions.
+Check its operating-system support and any organization policy affecting
+plugins. JumpySpec targets macOS, Linux, and native Windows; the verification
+limits are listed [below](#verification-status).
+
+The agent must be able to run **Python 3.12+** in the target project. Plugin
+installation does not install Python for you. Check your interpreter, for
+example:
+
+```sh
+python3 --version
+```
+
+On Windows, check the launcher/interpreter actually available, for example
+`py -3 --version` or `python --version`, and confirm it reports 3.12 or newer.
+Tell the agent which command works. Use that verified interpreter for helper
+commands when `python3` is unavailable. Host sandbox and shell permissions
+still apply. Kimi's current Windows client uses Git Bash supplied by Git for
+Windows; follow its [setup guide](https://www.kimi.com/code/docs/en/kimi-code-cli/guides/getting-started).
+
+Normal helper-script execution needs no pip packages. `uv`, pytest, PyYAML,
+and jsonschema are development tools, not user runtime requirements.
+
+## Codex
+
+From your terminal:
+
+```sh
+codex plugin marketplace add jumpaolo/jumpyspec
+codex plugin add jumpyspec@jumpyspec
+```
+
+For a local checkout, replace the marketplace source with its absolute path:
+
+```sh
+codex plugin marketplace add "/absolute/path/to/jumpyspec"
+codex plugin add jumpyspec@jumpyspec
+```
+
+Inspect the installed version with `codex plugin list --json`. Start a new
+session and verify JumpySpec is available. For desktop use, browse the
+configured marketplace in the native plugin UI. Local installs can load a
+cached copy; do not assume checkout edits are immediately active.
+
+Remove the installed plugin with `codex plugin remove jumpyspec@jumpyspec`,
+then the marketplace with `codex plugin marketplace remove jumpyspec`.
+`codex plugin marketplace upgrade` refreshes Git marketplaces only; it does
+not refresh a local-path marketplace. Verify the installed version afterwards. See the official [Codex plugin commands](https://learn.chatgpt.com/docs/developer-commands?surface=cli).
+
+## Claude Code
+
+Inside a Claude Code session:
+
+```text
+/plugin marketplace add jumpaolo/jumpyspec
+/plugin install jumpyspec@jumpyspec
+```
+
+For a local trial, open a terminal in your target project and load the
+checkout for that session:
+
+```sh
+claude --plugin-dir "/absolute/path/to/jumpyspec"
+```
+
+For persistent local installation, add the local marketplace path instead
+of `jumpaolo/jumpyspec`, then install the same plugin ID. Both steps are
+required: adding the marketplace alone installs nothing, and the skills stay
+unknown until `/plugin install` runs. A local marketplace install copies the
+whole directory, including ignored files such as virtual environments, so
+install from a fresh clone rather than a working checkout. Plugins install at
+user scope by default and load in every Claude Code session.
+
+Use `/plugin` to inspect the plugin, or manage it from your shell:
+
+```sh
+claude plugin update jumpyspec@jumpyspec
+claude plugin uninstall jumpyspec@jumpyspec
+```
+
+These commands apply to marketplace installs; a `--plugin-dir` trial is
+session-scoped. Reload plugins or start a new session after changes.
+See [Claude's installation guide](https://code.claude.com/docs/en/plugins/install).
+
+## Cursor
+
+Use a current desktop client with Agent Plugins support; early 0.x clients
+do not load plugins. Clone a revision containing the plugin files and copy it,
+without its `.git` folder, into `~/.cursor/plugins/local/jumpyspec`:
+
+```sh
+rsync -a --exclude .git "/absolute/path/to/jumpyspec/" ~/.cursor/plugins/local/jumpyspec/
+```
+
+Restart Cursor and check that JumpySpec appears as a local plugin in the
+plugins panel. The installed folder must contain `plugin.json` and `skills/`
+at its root. To update, copy the new revision again and restart; to remove,
+delete the folder and restart. **Import from Disk** in Customize is an
+alternative where available.
+
+Cursor ignores local plugin symlinks pointing outside its local plugins
+folder. Enterprise administrators may disable local imports. A marketplace
+installation with the same name takes precedence over the local copy.
+Use Customize to inspect and manage the selected plugin source. Official
+marketplace admission and team marketplace access have their own requirements.
+See [Cursor's plugin documentation](https://cursor.com/docs/plugins).
+
+## Kimi Code
+
+Inside a current Kimi Code CLI session:
+
+```text
+/plugins install https://github.com/jumpaolo/jumpyspec
+```
+
+For a local checkout:
+
+```text
+/plugins install /absolute/path/to/jumpyspec
+```
+
+Use `/plugins` to inspect, update when available, disable, or remove the
+installed plugin. Reload or start a new session as directed by the host.
+Plugin skills use qualified names; for the story documentation skill:
+
+```text
+/skill:jumpyspec:project-story-docs
+```
+
+Use the current client rather than assuming the legacy Python-based client
+implements this plugin format. See [Kimi's plugin documentation](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/plugins).
+
+## Antigravity
+
+From your terminal:
+
+```sh
+agy plugin install https://github.com/jumpaolo/jumpyspec
+```
+
+For a local checkout:
+
+```sh
+agy plugin install "/absolute/path/to/jumpyspec"
+```
+
+Inspect it with `agy plugin list --json`. Use the App/TUI plugin manager
+for the management actions it offers; the CLI also supports
+`agy plugin disable jumpyspec` and `agy plugin uninstall jumpyspec`.
+Antigravity has no separate update command: installing again from the same
+source replaces the existing installation. Verify the selected source and
+version afterwards and start a new session where required. See [Antigravity's plugin guide](https://antigravity.google/docs/plugins).
+
+## Grok Build
+
+From your terminal:
+
+```sh
+grok plugin install jumpaolo/jumpyspec --trust
+```
+
+For a local checkout:
+
+```sh
+grok plugin install "/absolute/path/to/jumpyspec" --trust
+```
+
+Grok requires explicit trust before installing a plugin, because plugins can
+run hooks, MCP servers, and skills. Without `--trust` a non-interactive
+install stops and asks you to re-run it. JumpySpec has no hooks, commands,
+agents, or MCP servers; `grok plugin validate` reports one skill directory.
+
+Inspect the plugin with `grok plugin list` and `grok plugin details jumpyspec`.
+The list shows an installation name derived from the source, such as
+`jumpyspec-<hash>`; management commands use the plugin name `jumpyspec`:
+
+```sh
+grok plugin update jumpyspec
+grok plugin disable jumpyspec
+grok plugin uninstall jumpyspec
+```
+
+A local-path install links the checkout instead of copying it: edits in the
+checkout are live, `update` reports the plugin as already live, and the
+checkout must stay in place while the plugin is installed.
+
+## Using the skills in your project
+
+Open your target project, then select the installed plugin's skill in the
+host's picker or use its qualified invocation. Names exposed by a host may
+include a plugin namespace; the canonical skill names remain `project-*`.
+Use the [first-use prompt](../README.md#first-use) to create a story.
+For a complete create-and-resume example, including trials without a
+persistent installation, see [Your first story](first-story.md).
+
+Review generated documents in your project's `_docs/` directory. Scripts
+belong to the installed skill; `--project-root` or `--docs-root` identifies
+where project documents are written. Do not use the plugin directory as
+the destination for your project's documentation.
+
+Scaffold templates are in English; each document records the language of
+its text in the `language:` header. Documents include stable semantic
+identifiers; preserve them when editing visible labels. A document without
+`document-schema: jumpyspec.document/v1` is not managed, and the schema must
+not be added without its corresponding identifiers.
+See the [document contract](../contracts/documents/v1/references/document-contract.md).
+
+## Local trials and development
+
+Clone the repository with Git into a fresh folder, then use the relevant
+local plugin route above. Some hosts copy the whole folder, so avoid
+installing from a working checkout with virtual environments or build output. If the default branch lacks plugin files, check
+out a revision that contains them before installing. The checkout and the
+target project should be separate directories.
+
+To develop JumpySpec itself, use Python 3.12+ and the optional uv workflow:
+
+```sh
+uv sync --dev
+uv run python scripts/sync_plugin_manifests.py --check
+uv run python scripts/sync_document_contract.py --check
+uv run pytest
+```
+
+`pyproject.toml` is the source of plugin identity/version metadata. After an
+intentional metadata change, run `uv run python scripts/sync_plugin_manifests.py`
+and review all generated files. Runtime skill resources stay inside each skill.
+
+## Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| Plugin cannot be found | Confirm repository access, selected revision, manifest files, and marketplace name. For Codex/Claude, the full ID is `jumpyspec@jumpyspec`. |
+| Installed, but the skill is missing | Check enablement, host plugin support, organization policies, source, and whether a new session/reload is needed. |
+| Another copy of a skill is selected | Global skill folders with the same skill names (for example `~/.agents/skills` or a host's own skills folder) can take precedence over plugin skills. Use the host's qualified plugin name where available, check which script path the agent runs, and do not automatically replace an existing installation. |
+| A helper script cannot run | Check the interpreter visible to the agent, Python version, shell permissions, and the quoted script/project paths. |
+| Generated documents are in the wrong folder | Check the target project root; keep it separate from the installed skill directory. |
+| Document format or language is ambiguous | Read the diagnostic and agree the language/context. Preserve evidence and avoid bulk rewrites. |
+| An update appears unchanged | Check the installed source and version. Claude can retain a cached package when its manifest version is unchanged, even after new commits. |
+
+For Claude's cache/version rules, see its [loading reference](https://code.claude.com/docs/en/plugins/loading).
+Report the agent/version, OS, Python version, plugin version or revision,
+installation source, reproducible steps, and sanitized output.
+
+## Verification status
+
+Automated checks run on every change merged into `develop`: the test suite
+and plugin consistency checks on Ubuntu and native Windows with Python 3.12
+and 3.14. macOS is checked locally (arm64, Python 3.12 and 3.14).
+
+Host trials on macOS 26 arm64, installing from a local clone (November 2026):
+
+| Agent | Install | Skill runs its helper script | Update | Remove |
+| --- | --- | --- | --- | --- |
+| Claude Code 2.1.278 | Passed | Passed | Passed | Passed |
+| Codex CLI 0.163.0 | Passed | Passed | Git marketplaces only | Passed |
+| Antigravity CLI 1.2.3 | Passed | Passed | By reinstalling | Passed |
+| Grok Build 1.0.70 | Passed | Passed | Local install is live | Passed |
+| Cursor 3.32.4 | Passed | Passed | By copying again | Passed |
+| Kimi Code CLI 2.8.0 | Passed | Not run | Not tried | Pending |
+
+Claude Code was also installed from the GitHub repository through a Git
+marketplace, receiving tracked files only. Host trials on Linux and Windows
+and installation from GitHub in the other agents are still pending. No
+official public marketplace listing is claimed.

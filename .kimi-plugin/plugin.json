@@ -1,0 +1,12 @@
+{
+  "name": "jumpyspec",
+  "version": "0.1.0",
+  "description": "Reusable agent skills for project documentation, planning, delivery, issue tracking, technical debt, commits, and changelogs.",
+  "homepage": "https://github.com/jumpaolo/jumpyspec",
+  "license": "MIT",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "JumpySpec",
+    "shortDescription": "Project documentation, planning, and delivery skills."
+  }
+}

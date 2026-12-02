@@ -1,0 +1,277 @@
+# Document contract v1
+
+New generated documents declare `document-schema: jumpyspec.document/v1` in
+their initial metadata comment. Human-facing labels are presentation;
+semantic identifiers determine the role of a section, field, or table.
+Preserve these identifiers when editing or translating a document.
+
+## Sections and fields
+
+Place a marker on its own line immediately before the associated content,
+with optional blank lines between them:
+
+```markdown
+<!-- jumpyspec:section story.objective -->
+## Objective
+
+Describe the expected result.
+
+<!-- jumpyspec:field issue.state -->
+- **State**: `[ ]` To do
+```
+
+`Objective` and `State` can be relabeled without changing the IDs. The issue
+state marker remains authoritative; its descriptive label does not determine
+whether corrective work has started. Preserve confirmation/evidence in triage.
+
+Story overviews mark `document.context`, `story.objective`,
+`story.requirements`, `story.constraints`, and `story.acceptance`.
+Story analyses mark `document.scope`, `story.activities`, `story.impacts`,
+`story.assumptions`, and `story.open_points`.
+Sections used by current tooling include `story.objective`,
+`document.status_convention`, `issue.triage`, `plan.legend`, and `plan.order`.
+Other scaffold markers identify `document.context`, `document.scope`,
+`document.purpose`, `issue.states`, and `story.phase.Fxx` (for example
+`story.phase.F01`). Each phase uses its own existing phase code, avoiding
+duplicate identifiers when a tasklist contains multiple phases.
+
+Issue fields use `issue.state`, `issue.severity`, `issue.area`, `issue.origin`,
+`issue.reporter`, `issue.stories`, `issue.tasks`, `issue.debts`, `issue.issues`,
+and `issue.index`. Issue details mark `issue.symptom`, `issue.evidence`,
+`issue.reproduction`, `issue.impact`, `issue.triage`, `issue.resolution`,
+`issue.verification`, and `issue.notes`; an optional diagnosis uses
+`issue.diagnosis`. Debt fields use `debt.state`, `debt.severity`, `debt.area`, `debt.story`,
+and `debt.index`. Debt details mark `document.context`, `debt.impact`,
+`debt.options`, `debt.recommendation`, and `debt.notes`. Some are descriptive for downstream readers rather than
+inputs to a current update command.
+
+## Entries
+
+Some marked sections hold identified entries: list items that start with a
+bold code. Readers count and locate entries by code inside the marked
+section, without reading labels. Codes are unique per document, have at least
+two digits, and are never renumbered.
+
+| Section | Entry code |
+| --- | --- |
+| `story.requirements` | `R01`, `R02`, ... |
+| `story.constraints` | `C01`, `C02`, ... |
+| `story.acceptance` | `AC01`, `AC02`, ... |
+| `story.open_points` | `PA01`, `PA02`, ... |
+
+```markdown
+<!-- jumpyspec:section story.acceptance -->
+## Acceptance criteria
+
+- **AC01** Search results ignore letter case.
+```
+
+An open point starts with its stable state value right after the code:
+`[open]` or `[resolved]` from the `open_point.state` enumeration. A resolved
+point may name what resolved it, a decision or a task, in parentheses.
+
+```markdown
+<!-- jumpyspec:section story.open_points -->
+## Open questions
+
+- **PA01** [open] - Which export format comes first.
+- **PA02** [resolved] - (D07) Results are paginated on the server.
+```
+
+Generated documents contain no placeholder entries or records: a new
+section holds only its placeholder text, so counts measure real entries.
+
+## Stable values
+
+Values taken from an enumeration without a symbol of their own are written
+as `[key] - label`: the English key in square brackets, then the label.
+Readers use only the key and the codes that follow; the label is for people.
+
+State labels are part of the convention and are written in English in every
+document, whatever its language: the contract lists one English label per
+state, and the scripts write it in legends and values (`[high] - High`,
+`- [x] Completed`). An agent may write the label in another language when the
+user asks for it; readers ignore it either way. Localized display is up to the
+reading tool. Headings, field names and prose follow the document language.
+
+| Value | Enumeration | Example |
+| --- | --- | --- |
+| Issue and debt severity | `severity` | `[high] - High` |
+| Decision state | `decision.state` | `[superseded] - Superseded by D34` |
+| Open point state | `open_point.state` | `[resolved] - (D07) ...` |
+
+Severity keys: `critical`, `high`, `medium`, `low`, `unassessed`. Decision
+state keys: `active`, `superseded` (followed by the replacing decision code),
+`revoked`. Open point keys: `open`, `resolved`. States written as symbols
+(`[x]`, `[~]`, ...) are already stable.
+
+## Metadata
+
+The story overview header carries the story title as `title: <one line>`.
+The planning registry uses it as the short description of new rows. The
+contract gives its lengths in characters: `recommended_length` (60) and
+`max_length` (80). Tools warn beyond the maximum and never reject a title.
+
+## Records
+
+A record is a repeated block with its own code, such as a decision. The
+`entry` marker precedes its level-2 heading; its subsections and fields carry
+markers that include the record code, so each identifier stays unique in the
+document. Readers count and locate records by code without reading titles.
+
+```markdown
+<!-- 2026-11-26 16:45:00 -->
+<!-- jumpyspec:entry decision.D05 -->
+## Decision 05 - Short title
+
+<!-- jumpyspec:field decision.D05.state -->
+- **State**: [superseded] - Superseded by D34
+<!-- jumpyspec:field decision.D05.decided_by -->
+- **Decided by**: PO
+
+<!-- jumpyspec:section decision.D05.context -->
+### Context
+<!-- jumpyspec:section decision.D05.choice -->
+### Decision
+<!-- jumpyspec:section decision.D05.impact -->
+### Impact
+```
+
+| Record | Code | Subsections | Fields |
+| --- | --- | --- | --- |
+| `decision` (in `03_decision.md`) | `D01`, `D02`, ... | `context`, `choice`, `impact` | `state`, `decided_by` |
+
+Decision states are stable values of the `decision.state` enumeration:
+`[active]`, `[superseded]` (followed by the code of the replacing decision),
+and `[revoked]`. The date comment before the marker records when
+the decision was taken.
+
+## Annotations
+
+Corrective-work annotations carry the inline marker
+`<!-- jumpyspec:note issue.correction -->`. On a subsequent assessment the
+previous annotation becomes `issue.correction.history`; its evidence is retained.
+
+## Tables
+
+The marker identifies the role and the ordered column IDs. Visible column
+labels may change; the declared column order/count must match this contract.
+Current tooling does not implement arbitrary column reordering or extra columns.
+
+| Table ID | Ordered column IDs |
+| --- | --- |
+| `story.register` | `state,story,description,dependencies` |
+| `story.tasks.Fxx` (for example `story.tasks.F01`) | `state,task,description,dependencies,commits` |
+| `issue.register` | `state,id,title,area,severity,origin,links,outcome` |
+| `debt.register` | `state,id,area,description,severity,story,detail` |
+| `plan.order` | `priority,story,state,delivery,conditions` |
+
+The `state` column of `story.tasks.Fxx` holds a symbol from the `task.state`
+enumeration: `[ ]` to do, `[~]` in progress, `[x]` completed, `[>]` moved or
+split into another story, `[-]` no longer applicable, `[!]` needs
+clarification. The `commits` column lists the task's commits, `[abc1234]`,
+or `-`. A phase state is not written: it follows from its tasks.
+
+Tools read tasks only from marked `story.tasks.Fxx` tables and validate the
+structure: the marker, the header and separator rows, five cells per row, a
+state from `task.state`, and a task code that is not empty and appears once in
+the document. The task code, the description, and the visible labels are free
+text: the scaffolds write `FxxTyy` as a convention, not a requirement. Rows
+outside a marked table are not tasks. When the structure is invalid, tools
+report it and leave the document and the states derived from it unchanged.
+An execution plan reference to a task (`requires(APP-003.F01T01)`) needs an
+`FxxTyy` code; a phase reference (`requires(APP-003.F01)`) covers the marked
+table of that phase.
+
+| Phase state | Rule |
+| --- | --- |
+| to do | every task is `[ ]` |
+| in progress | at least one task is not `[ ]`, and the phase is not resolved (`[!]` included) |
+| resolved | every task is `[x]`, `[>]`, or `[-]`: the scope is closed |
+| delivered | every task is `[x]`: only then is the capability complete |
+| none | the phase has no tasks |
+
+A resolved phase is not necessarily delivered: moved and cancelled tasks do
+not prove that the capability exists.
+
+The `state` column of `issue.register` and the `issue.state` field hold a
+symbol from the `issue.state` enumeration: `[ ]` to do, `[!]` to verify,
+`[~]` in progress, `[>]` planned or absorbed, `[x]` resolved, `[-]` rejected
+or duplicate, `[a]` archived. The register legend shows the same symbols and
+labels.
+
+The `state` column of `debt.register` and the `debt.state` field hold a symbol
+from the `debt.state` enumeration: `[ ]` to do, `[~]` in progress, `[>]`
+promoted or absorbed, `[x]` resolved, `[a]` archived, `[e]` evergreen.
+`[a]` appears only in the register row: the archived detail keeps its
+terminal `[x]` state.
+
+`[>]` means that the remediation is owned by another artifact: a story, or a
+story or debt that absorbed it. The debt has no work of its own and its
+progress follows the linked story. A `[>]` debt names that story in the
+`debt.story` field and in the `story` column; a reader reports a `[>]`
+without a linked story as a warning. `[>]` does not mean that work started
+(`[~]`), that the resolution was verified (`[x]`, set explicitly after the
+check), or that the debt can be archived: only `[x]` is archived. An
+evergreen debt stays `[e]` even with linked stories. `[>]` is an additive
+extension of v1: documents written without it remain valid.
+
+```markdown
+<!-- jumpyspec:table issue.register state,id,title,area,severity,origin,links,outcome -->
+| State | ID | Title | Area | Severity | Origin | Stories / tasks / TD | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+```
+
+Fenced code examples are not document structure. Duplicate IDs, malformed
+markers, invalid column declarations, and unsupported schema versions produce
+errors before the relevant update. A well-formed marker with an identifier
+unknown to the reader, for example one added by a later additive extension,
+is ignored without error; it must not be confused with a malformed marker.
+Entries with a code outside the contract prefixes (for example an earlier
+`CA01`) are not identified entries: they stay as text. An invalid explicit marker must never be
+reinterpreted through a coincidentally matching visible label.
+
+## Compatibility and language
+
+Tools read structure only from documents that declare
+`document-schema: jumpyspec.document/v1`, and only through their markers:
+visible headings, field names, table headers and state labels are never read.
+A document without the declaration is not managed. Scripts that would change
+it stop with a "Document not managed by JumpySpec" error and leave it
+unchanged; the planning sync reports the story and keeps its existing row. A
+malformed marker in a managed document is a structure error instead. Do not
+add a schema declaration without the corresponding markers.
+
+Issue work-status
+scope markers (`issue-work-status-v1`) are independent of document-schema IDs;
+they retain their original meaning and must not be removed or repurposed.
+
+The contract file declares `labels_language: en` and holds one label per key:
+section and field names, table headers, state labels and messages. Templates
+are written in that language only. The header line `language:` records the
+language of the document text as an ISO 639-1 code (`en`, `it`, `de`, ...): it
+tells agents which language to write in and readers which language to display.
+Scripts take it from `--language`, else from the project's existing
+documents, else `en`; different languages within a project are not an error.
+Labels never establish the language. A reading tool that displays documents in
+another language translates by key (`story.objective`, `[x]`), and shows text
+that differs from the contract label as it is.
+
+Plan operations use the stable tokens `requires`, `coordinates`, `resume`,
+and `delivery`, independently of document language. Other words, in any
+language, are free text.
+
+## Maintaining the contract
+
+The repository's canonical source is `contracts/documents/v1/`. Run
+`python3 scripts/sync_document_contract.py` from a source checkout after changing
+it; `--check` verifies package copies without writing. Each generating skill
+ships its own synchronized reader, contract data, and this reference. Installed
+skills require neither this checkout nor another installed skill at runtime.
+
+Changes to schema semantics require an explicit version/compatibility decision.
+Additive identifiers (new sections, entries, or metadata keys) keep the v1
+schema: documents without them stay valid, and readers that find them may use
+them.
+Framework tests do not establish support in Studio or in a provider host;
+coordinate downstream readers separately.

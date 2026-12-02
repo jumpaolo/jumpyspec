@@ -1,0 +1,7 @@
+interface:
+  display_name: "Project Story Docs"
+  short_description: "Create and maintain project story documentation"
+  default_prompt: "Use $project-story-docs to create or update project story documents under _docs."
+
+policy:
+  allow_implicit_invocation: true

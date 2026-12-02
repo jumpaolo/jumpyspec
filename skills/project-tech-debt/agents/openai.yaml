@@ -1,0 +1,7 @@
+interface:
+  display_name: "Project Tech Debt"
+  short_description: "Track project technical debt and remediation options"
+  default_prompt: "Use $project-tech-debt to create the project technical debt registry or add a technical debt item."
+
+policy:
+  allow_implicit_invocation: true

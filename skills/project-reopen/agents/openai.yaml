@@ -1,0 +1,7 @@
+interface:
+  display_name: "Project Reopen"
+  short_description: "Reopen closed or archived project stories"
+  default_prompt: "Use $project-reopen to reopen a closed or archived story and set its planning state to [r]."
+
+policy:
+  allow_implicit_invocation: true

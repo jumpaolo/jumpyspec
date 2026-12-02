@@ -1,0 +1,247 @@
+{
+  "schema": "jumpyspec.document/v1",
+  "labels_language": "en",
+  "sections": {
+    "document.context": "Context",
+    "story.objective": "Objective",
+    "story.requirements": "Requirements",
+    "story.constraints": "Constraints",
+    "story.acceptance": "Acceptance criteria",
+    "document.scope": "Scope",
+    "story.activities": "Main activities",
+    "story.impacts": "Impacts",
+    "story.assumptions": "Assumptions",
+    "story.open_points": "Open questions",
+    "document.purpose": "Purpose",
+    "document.status_convention": "Status convention",
+    "issue.states": "States",
+    "story.phase": "Phase",
+    "issue.triage": "Triage",
+    "issue.symptom": "Symptom",
+    "issue.evidence": "Evidence",
+    "issue.reproduction": "Reproduction",
+    "issue.impact": "Impact",
+    "issue.diagnosis": "Diagnosis",
+    "issue.resolution": "Resolution direction",
+    "issue.verification": "Closure verification",
+    "issue.notes": "Notes",
+    "debt.impact": "Impact",
+    "debt.options": "Remediation options",
+    "debt.recommendation": "Recommended fix",
+    "debt.notes": "Notes",
+    "plan.legend": "Legend",
+    "plan.order": "Proposed order"
+  },
+  "tables": {
+    "issue.register": {
+      "columns": [
+        "state",
+        "id",
+        "title",
+        "area",
+        "severity",
+        "origin",
+        "links",
+        "outcome"
+      ],
+      "labels": [
+        "State",
+        "ID",
+        "Title",
+        "Area",
+        "Severity",
+        "Origin",
+        "Stories / tasks / TD",
+        "Outcome"
+      ]
+    },
+    "debt.register": {
+      "columns": [
+        "state",
+        "id",
+        "area",
+        "description",
+        "severity",
+        "story",
+        "detail"
+      ],
+      "labels": [
+        "Status",
+        "ID",
+        "Area",
+        "Short description",
+        "Severity",
+        "Linked story",
+        "Detail"
+      ]
+    },
+    "plan.order": {
+      "columns": [
+        "priority",
+        "story",
+        "state",
+        "delivery",
+        "conditions"
+      ],
+      "labels": [
+        "Priority",
+        "Story",
+        "Status",
+        "Next delivery and reason for position",
+        "Prerequisites / coordination"
+      ]
+    },
+    "story.register": {
+      "columns": [
+        "state",
+        "story",
+        "description",
+        "dependencies"
+      ],
+      "labels": [
+        "Status",
+        "Story",
+        "Short Description",
+        "Depends On"
+      ]
+    },
+    "story.tasks": {
+      "columns": [
+        "state",
+        "task",
+        "description",
+        "dependencies",
+        "commits"
+      ],
+      "labels": [
+        "Status",
+        "Task",
+        "Description",
+        "Depends On",
+        "Commit"
+      ]
+    }
+  },
+  "fields": {
+    "issue.state": "State",
+    "issue.severity": "Severity",
+    "issue.area": "Area",
+    "issue.origin": "Origin",
+    "issue.reporter": "Reported by",
+    "issue.stories": "Linked stories",
+    "issue.tasks": "Linked tasks",
+    "issue.debts": "Related TDs",
+    "issue.issues": "Related issues",
+    "issue.index": "Index",
+    "debt.area": "Area",
+    "debt.severity": "Severity",
+    "debt.state": "Status",
+    "debt.story": "Linked story",
+    "debt.index": "Index"
+  },
+  "entries": {
+    "story.requirements": {
+      "prefix": "R"
+    },
+    "story.constraints": {
+      "prefix": "C"
+    },
+    "story.acceptance": {
+      "prefix": "AC"
+    },
+    "story.open_points": {
+      "prefix": "PA"
+    }
+  },
+  "metadata": {
+    "story.title": {
+      "key": "title",
+      "documents": [
+        "00_overview.md"
+      ],
+      "recommended_length": 60,
+      "max_length": 80
+    }
+  },
+  "records": {
+    "decision": {
+      "prefix": "D",
+      "document": "03_decision.md",
+      "heading": "Decision",
+      "sections": {
+        "context": "Context",
+        "choice": "Decision",
+        "impact": "Impact"
+      },
+      "fields": {
+        "state": "State",
+        "decided_by": "Decided by"
+      }
+    }
+  },
+  "enums": {
+    "severity": {
+      "critical": "Critical",
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low",
+      "unassessed": "To assess"
+    },
+    "story.state": {
+      "[ ]": "To do",
+      "[~]": "In progress",
+      "[x]": "Completed",
+      "[a]": "Archived",
+      "[e]": "Evergreen",
+      "[r]": "Reopened",
+      "[s]": "Suspended (standby)"
+    },
+    "task.state": {
+      "[ ]": "To do",
+      "[~]": "In progress",
+      "[x]": "Completed",
+      "[>]": "Moved / split into another story",
+      "[-]": "No longer applicable / cancelled",
+      "[!]": "Needs clarification / open decision"
+    },
+    "issue.state": {
+      "[ ]": "To do",
+      "[!]": "To verify",
+      "[~]": "In progress",
+      "[>]": "Planned / absorbed",
+      "[x]": "Resolved",
+      "[-]": "Rejected / duplicate",
+      "[a]": "Archived"
+    },
+    "debt.state": {
+      "[ ]": "To do",
+      "[~]": "In progress",
+      "[>]": "Promoted / absorbed",
+      "[x]": "Resolved",
+      "[a]": "Archived",
+      "[e]": "Evergreen"
+    },
+    "decision.state": {
+      "active": "Active",
+      "superseded": "Superseded by",
+      "revoked": "Revoked"
+    },
+    "open_point.state": {
+      "open": "Open",
+      "resolved": "Resolved"
+    }
+  },
+  "messages": {
+    "undefined": "To be defined.",
+    "issue.pending": "Triage pending",
+    "issue.correction": "Correction work",
+    "issue.historical": " previous (historical)",
+    "issue.started": "actually started",
+    "issue.not_started": "not started",
+    "issue.context": "Context/evidence",
+    "plan.link": "Execution plan",
+    "plan.title": "Story execution plan",
+    "story.evergreen": "Evergreen (always open)",
+    "debt.evergreen": "Evergreen (always open)"
+  }
+}

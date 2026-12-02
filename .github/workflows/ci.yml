@@ -1,0 +1,59 @@
+name: CI
+
+# To save the private repository allowance, Linux and native Windows run
+# automatically only when develop receives a commit (an activity branch squash
+# merge). Any branch can be checked from the Actions tab with "Run workflow";
+# macOS costs the most minutes, so it runs only when requested there.
+on:
+  push:
+    branches: [develop]
+  workflow_dispatch:
+    inputs:
+      macos:
+        description: Also run on macOS
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ${{ matrix.os }} / Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(inputs.macos && '["ubuntu-latest", "windows-latest", "macos-latest"]' || '["ubuntu-latest", "windows-latest"]') }}
+        # The minimum declared version and the newest release the locked
+        # development dependencies support (pyyaml 6.0.3 has no 3.15 wheels).
+        python: ["3.12", "3.14"]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - id: python
+        uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+
+      - uses: astral-sh/setup-uv@v7
+
+      - name: Show environment
+        run: |
+          python --version
+          git config --get core.autocrlf || echo "core.autocrlf not set"
+
+      - name: Generated files are in sync
+        run: |
+          python -B scripts/sync_plugin_manifests.py --check
+          python -B scripts/sync_document_contract.py --check
+
+      - name: Test suite
+        run: uv run --frozen --python "${{ steps.python.outputs.python-path }}" pytest

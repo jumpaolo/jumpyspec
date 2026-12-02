@@ -1,0 +1,21 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "jumpyspec",
+  "version": "0.1.0",
+  "description": "Reusable agent skills for project documentation, planning, delivery, issue tracking, technical debt, commits, and changelogs.",
+  "author": {
+    "name": "jumpaolo",
+    "url": "https://github.com/jumpaolo"
+  },
+  "homepage": "https://github.com/jumpaolo/jumpyspec",
+  "repository": "https://github.com/jumpaolo/jumpyspec",
+  "license": "MIT",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "JumpySpec",
+        "shortDescription": "Project documentation, planning, and delivery skills."
+      }
+    }
+  }
+}

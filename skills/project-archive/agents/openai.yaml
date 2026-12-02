@@ -1,0 +1,7 @@
+interface:
+  display_name: "Project Archive"
+  short_description: "Archive closed stories, technical debt, and issues"
+  default_prompt: "Use $project-archive to archive closed stories, technical debt, or issues while preserving outcomes and links."
+
+policy:
+  allow_implicit_invocation: true

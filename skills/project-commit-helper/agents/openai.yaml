@@ -1,0 +1,7 @@
+interface:
+  display_name: "Project Commit Helper"
+  short_description: "Prepare traceable project commit commands"
+  default_prompt: "Use $project-commit-helper to prepare a story or general project commit command with the appropriate technical scope."
+
+policy:
+  allow_implicit_invocation: true

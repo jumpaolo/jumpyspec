@@ -1,0 +1,7 @@
+interface:
+  display_name: "Project Changelog"
+  short_description: "Propose, validate, and release project changelog entries"
+  default_prompt: "Use $project-changelog to propose, validate, or release changelog entries using the repository format."
+
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,3 @@
+# Keep LF endings in every checkout, including native Windows, so skill
+# resources, generated manifests and synchronization checks match byte for byte.
+* text=auto eol=lf

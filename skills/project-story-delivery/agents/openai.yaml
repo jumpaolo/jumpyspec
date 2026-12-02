@@ -1,0 +1,7 @@
+interface:
+  display_name: "Project Story Delivery"
+  short_description: "Implement and verify documented project story tasks"
+  default_prompt: "Use $project-story-delivery to work on a documented project story task and update its tasklist."
+
+policy:
+  allow_implicit_invocation: true

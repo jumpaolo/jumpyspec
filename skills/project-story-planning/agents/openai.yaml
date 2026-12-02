@@ -1,0 +1,7 @@
+interface:
+  display_name: "Project Story Planning"
+  short_description: "Maintain the story registry and execution priorities"
+  default_prompt: "Use $project-story-planning to synchronize the story registry and verify or update the execution plan when present."
+
+policy:
+  allow_implicit_invocation: true

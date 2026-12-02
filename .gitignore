@@ -1,0 +1,10 @@
+# enviroment
+.DS_Store
+.idea/
+
+# Python
+.venv/
+.pytest_cache/
+__pycache__/
+*.pyc
+

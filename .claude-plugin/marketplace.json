@@ -1,0 +1,15 @@
+{
+  "name": "jumpyspec",
+  "description": "Reusable agent skills for project documentation, planning, delivery, issue tracking, technical debt, commits, and changelogs.",
+  "owner": {
+    "name": "jumpaolo",
+    "url": "https://github.com/jumpaolo"
+  },
+  "plugins": [
+    {
+      "name": "jumpyspec",
+      "source": "./",
+      "description": "Reusable agent skills for project documentation, planning, delivery, issue tracking, technical debt, commits, and changelogs."
+    }
+  ]
+}

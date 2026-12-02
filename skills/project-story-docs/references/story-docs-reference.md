@@ -1,0 +1,185 @@
+# Story documentation reference
+
+For new documents, preserve the semantic IDs described in the [document contract](document-contract.md). Visible labels come from English templates and may be translated on request; identifiers and declared column order remain stable. A document whose header does not declare `document-schema: jumpyspec.document/v1` is not managed: the scripts neither read nor change it.
+
+## Location and identifiers
+
+Each story lives under `_docs/<project-code>/<story-code>/`, for example `_docs/APP-DEMO/APP-DEMO-001/`. An optional area level groups projects: `_docs/<area>/<project-code>/<story-code>/`, for example `_docs/ACME/ACME-WEB/ACME-WEB-001/`. The area name is free; pass the folder that contains the project as `--docs-root`. Once a project uses an area, every skill works on it with the same `--docs-root`.
+
+- Project code: `^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*$`: uppercase letters and digits, starting with a letter, in one or more hyphen-separated segments, with no length limit (`APP`, `APP-DEMO`, `MYPREFIX-BILLING2`). Any naming convention is the user's choice.
+- Story code: the project code, a hyphen and 3 or 4 digits: `^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-[0-9]{3,4}$`. Existing 3-digit codes stay valid. `TD-NNNN` and `ISS-NNNN` are debt and issue codes, never story codes.
+- The story prefix must match the project code.
+- Inside a project folder, a folder whose name is a story code of that project is a story; every other folder starts with `_` (`_issues`, `_tech_debt`, `_archive`).
+
+Choosing the codes:
+
+- If the user does not name the project, list the projects already under `_docs` (including area folders) and ask which one to use. For a new project, explain the rule in plain words with examples (`APP`, `SHOP-WEB`, `MYPREFIX-BILLING2`) rather than showing the regular expression, and ask for the code; do not invent one or impose a naming convention.
+- If the user does not give a story number, let the scaffold allocate it with `--next --project-code <code>`: it takes one more than any story folder, archived story or planning row of the project. Do not pick numbers by hand.
+
+Required files: `00_overview.md`, `01_analysis.md`, `02_tasklist.md`, `03_decision.md`, `README.md`. Optional: `04_design.md`, covering the full implementation or only complex parts.
+
+## Metadata and language
+
+Start each file with:
+
+~~~markdown
+<!--
+file: <filename>
+story: <story-code>
+title: <story title, overview only>
+date: YYYY-MM-DD HH:MM:SS
+author: <author>
+description: <short description, at most 10 words>
+document-schema: jumpyspec.document/v1
+-->
+# <story-code> - <document title>
+~~~
+
+Templates are English. The header line `language:` records the language of the document text as an ISO 639-1 code (`en`, `it`, `de`, ...); `--language` sets it and defaults to the language of the project's existing documents, else `en`. Write the prose in that language; headings, field names and state labels stay in English unless the user asks to translate them. Do not translate existing documents automatically. Preserve technical keys, codes, filenames, and markers.
+
+Suggested titles: Overview, Analysis, Tasklist, Decisions, Design, README, respectively.
+
+## Document responsibilities
+
+### 00_overview.md
+
+Describe context and the objective from the product owner's request. If empty or insufficient, ask for a more precise description; do not invent missing requirements.
+
+Record the story title as `title` in the overview header (`--title` in the scaffold) and keep it to one line. The planning registry uses it as the story's short description, and tools show it in story cards. Aim for 60 characters or fewer and use up to 80 only when needed; the scaffold and the planning warn beyond 80 characters without blocking. To shorten an existing title, propose it to the product owner and write it after their answer.
+
+Standard sections, each preceded by its semantic marker; labels may be translated on request:
+
+| Section | Marker | Entries |
+| --- | --- | --- |
+| Context | `document.context` | - |
+| Objective | `story.objective` | - |
+| Requirements | `story.requirements` | `R01`, `R02`, ... |
+| Constraints | `story.constraints` | `C01`, `C02`, ... |
+| Acceptance criteria | `story.acceptance` | `AC01`, `AC02`, ... |
+
+Write each requirement, constraint, and acceptance criterion as a list item that starts with its code in bold: `- **AC01** Search results ignore letter case.` Codes are unique in the document, use at least two digits, and are never renumbered: a removed entry leaves its code unused. Acceptance criteria state when the story can be considered complete and drive its final verification.
+
+Other sections (for example out of scope, dependencies, or open points) may be added when useful. They carry no marker and are not read by tools. Story dependencies come from the tasklist.
+
+### 01_analysis.md
+
+Describe functional and technical analysis at a high level. Minimum input: a complete or nearly complete overview.
+
+Standard sections, each preceded by its semantic marker; labels may be translated on request:
+
+| Section | Marker | Entries |
+| --- | --- | --- |
+| Scope | `document.scope` | - |
+| Main activities | `story.activities` | - |
+| Impacts | `story.impacts` | - |
+| Assumptions | `story.assumptions` | - |
+| Open questions | `story.open_points` | `PA01`, `PA02`, ... |
+
+Keep assumptions and open questions apart. An assumption is taken as true for the story and has no state. An open question still needs an answer: write it as a list item that starts with its code in bold and its stable state, `[open] - ` or `[resolved] - `. A resolved question may name what resolved it, a decision or a task, in parentheses: `- **PA02** [resolved] - (D07) Results are paginated on the server.` A question answered only in part stays open; explain what is missing in its text. Codes follow the overview rules: unique in the document, at least two digits, never renumbered. Refer to open questions by code from other documents.
+
+Other sections may be added when useful. They carry no marker and are not read by tools.
+
+### 02_tasklist.md
+
+List implementable phases and tasks with traceable dependencies:
+
+- Phase: `Fxx`, the key of its markers. Task: `FxxTyy` by convention; tools accept any code that is unique in the tasklist.
+- `[ ]` To do; `[~]` In progress; `[x]` Completed.
+- `[>]` Moved / split into another story.
+- `[-]` No longer applicable / cancelled.
+- `[!]` Needs clarification / open decision.
+
+~~~markdown
+<!-- jumpyspec:table story.tasks.F01 state,task,description,dependencies,commits -->
+| Status | Task | Description | Depends On | Commit |
+| --- | --- | --- | --- | --- |
+| [ ] | F01T01 | Task description | - | - |
+~~~
+
+Supported dependency forms:
+
+- Whole stories: `[APP-DEMO-002, APP-DEMO-003]`.
+- Another story's phase: `[APP-DEMO-002.F02]`.
+- Another story's task: `[APP-DEMO-002.F01T02]`.
+- Local phases: `[F01, F02]`.
+- Local tasks: `[F01T01, F02T03]`.
+
+### 03_decision.md
+
+Record business, architecture, or development decisions. Each actual decision is a record identified by its code (`D01`, `D02`, ...), unique in the file and never renumbered:
+
+~~~markdown
+<!-- YYYY-MM-DD HH:MM:SS -->
+<!-- jumpyspec:entry decision.D05 -->
+## Decision 05 - Short title
+
+<!-- jumpyspec:field decision.D05.state -->
+- **State**: [active] - Active
+<!-- jumpyspec:field decision.D05.decided_by -->
+- **Decided by**: PO
+
+<!-- jumpyspec:section decision.D05.context -->
+### Context
+...
+
+<!-- jumpyspec:section decision.D05.choice -->
+### Decision
+...
+
+<!-- jumpyspec:section decision.D05.impact -->
+### Impact
+...
+~~~
+
+- Start each decision with its date comment and record marker, then a short title after the number.
+- `State` is `[active] - Active`, `[superseded] - Superseded by D12` (naming the decision that replaces it), or `[revoked] - Revoked`; keep the key in English and write the label in the document language. When a new decision replaces an earlier one, update the earlier decision's state; keep its text as history.
+- `Decided by` names who took the decision: a role such as `PO` or the agent (for example `Claude` or `Codex`). It can differ from the file `author`. Never write personal names or e-mail addresses.
+- Choices between alternatives belong to the product owner: present the options with a recommendation and record the answer as `Decided by: PO`. An agent records a decision as its own only when the product owner explicitly delegated that choice.
+- Mark the Context, Decision, and Impact subsections with the record code. Other subsections are allowed without markers.
+- Refer to decisions by code (`D05`), also from other documents.
+
+### 04_design.md
+
+Explain how to implement the story when high-level analysis is insufficient. Use a complete flow or a focused design for the relevant complexity:
+
+- Coordination across components or services.
+- API/event contracts, persistence, or data migration.
+- Nontrivial errors, concurrency, security, or performance.
+- Deployment, compatibility, or rollback strategy.
+- An algorithm or component needing an explicit implementation approach.
+
+Do not add a design for simple stories, to repeat the analysis, or to collect decisions already recorded in `03_decision.md`.
+
+Include only relevant sections: Objective and scope; Implementation flow; Components; Implementation details; Contracts, APIs and data model; Errors and edge cases; Migration, deployment and rollback; Verification strategy; Related decisions.
+
+Open questions live only in the analysis, with their `PA` codes; the design refers to them by code (`PA03`), as it refers to decisions (`D05`) under Related decisions.
+
+Relationships:
+
+- Analysis explains what changes, why, and its impact; design explains how.
+- Tasklist turns the design into traceable activities and may reference its sections.
+- Decision log retains context, choice, and consequences; design links to it.
+- Substantial design changes require alignment of tasks, open questions, and related decisions.
+- Numbering identifies document types; design can precede tasklist finalization.
+
+### README.md
+
+Collect commands or operational notes useful to the story. Beyond metadata and the minimum scaffold, operational content requires product-owner approval.
+
+## Initial generation
+
+Use this skill's own `scripts/scaffold_story_docs.py` directly; do not ask the product owner to execute a routine scaffold command.
+
+Resolve the script from the installed skill directory, keep the current working directory in the target project, and supply an absolute `--project-root`. Relative paths in the user's repository are not paths to the installed skill.
+
+Parameters:
+
+- `story_code`: the story code; omit it with `--next`.
+- `--next`: allocate the next free story number; requires `--project-code`. The script prints the allocated code.
+- `--project-code`: optional with a story code, where it must match the story prefix; required with `--next`.
+- `--project-root`: target project root; default is the current working directory.
+- `--docs-root`: the folder containing the project folder, for an area layout such as `_docs/<area>/`.
+- `--author`: metadata author; default `Codex`.
+- `--language <code>`: ISO 639-1 code of the document text, written in the header; default: the language of the project's existing documents, else `en`.
+- `--with-design`: include the optional design.
+- `--force`: overwrite only when the user explicitly requested replacement.

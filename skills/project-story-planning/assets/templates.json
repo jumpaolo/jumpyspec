@@ -1,0 +1,3 @@
+{
+  "register": "<!--\nfile: planning.md\ndate: {date}\nauthor: {author}\nlanguage: {language}\ndescription: Story planning\ndocument-schema: jumpyspec.document/v1\n-->\n# Planning\n\n<!-- jumpyspec:section document.status_convention -->\n## Status convention\n\n{story_states}\n\n<!-- jumpyspec:table story.register state,story,description,dependencies -->\n| Status | Story | Short Description | Depends On |\n| --- | --- | --- | --- |\n"
+}

@@ -1,0 +1,162 @@
+# JumpySpec
+
+Reusable agent skills for documenting and managing software project work in
+Markdown: stories, planning, delivery, issues, technical debt, commits, and
+changelogs.
+
+**v0.1.0 preview.** Installation and first use have been tried locally in
+some agents; others are still pending. See
+[verification status](docs/installation.md#verification-status).
+
+## Install the plugin
+
+Use your agent's native plugin manager. JumpySpec includes one shared set of
+skills for Codex, Claude Code, Cursor, Kimi Code, Antigravity, and Grok Build.
+
+You need **Python 3.12 or newer** to run the skills' helper scripts, and an
+agent able to execute commands in your project. Normal use needs only the
+Python standard library; development dependencies are separate.
+
+The repository commands below require a published revision containing the
+plugin files. To try an unpublished checkout, use the
+[installation guide's local plugin routes](docs/installation.md).
+
+### Codex
+
+Run in your terminal:
+
+```sh
+codex plugin marketplace add jumpaolo/jumpyspec
+codex plugin add jumpyspec@jumpyspec
+```
+
+Start a new session, then select the JumpySpec skill in the skill picker.
+See [Codex setup and management](docs/installation.md#codex) for local
+installation and desktop details.
+
+### Claude Code
+
+Run inside a Claude Code session:
+
+```text
+/plugin marketplace add jumpaolo/jumpyspec
+/plugin install jumpyspec@jumpyspec
+```
+
+Reload plugins or start a new session.
+See [Claude Code setup and management](docs/installation.md#claude-code).
+
+### Cursor
+
+For this preview, use Cursor's local plugins folder. Clone the repository,
+then copy it without its `.git` folder:
+
+```sh
+rsync -a --exclude .git "/absolute/path/to/jumpyspec/" ~/.cursor/plugins/local/jumpyspec/
+```
+
+Restart Cursor and check that JumpySpec appears as a local plugin. A current
+client with Agent Plugins support is required.
+
+See [Cursor setup and limitations](docs/installation.md#cursor).
+
+### Kimi Code
+
+Run inside a current Kimi Code CLI session:
+
+```text
+/plugins install https://github.com/jumpaolo/jumpyspec
+```
+
+Use `/plugins` to inspect the installation. Reload or start a new session
+as directed by the host.
+See [Kimi Code setup and invocation](docs/installation.md#kimi-code).
+
+### Antigravity
+
+Run in your terminal:
+
+```sh
+agy plugin install https://github.com/jumpaolo/jumpyspec
+```
+
+Check the installation with `agy plugin list --json` and start a new session
+where required. See [Antigravity setup and management](docs/installation.md#antigravity).
+
+### Grok Build
+
+Run in your terminal:
+
+```sh
+grok plugin install jumpaolo/jumpyspec --trust
+```
+
+Grok asks you to trust a plugin before installing it, because plugins can
+run hooks, MCP servers, and skills. JumpySpec contains only skills and their
+Python helper scripts. Check the installation with `grok plugin list`.
+See [Grok Build setup and management](docs/installation.md#grok-build).
+
+## First use
+
+Open the project you want to work on in your agent. Start a new session or
+reload plugins as required by the host, then select JumpySpec's story
+documentation skill. For example, ask:
+
+```text
+Use JumpySpec's project-story-docs skill for APP-DEMO-001 in this repository.
+Use English for the generated documents.
+The goal is to add text search to a sample product catalogue.
+Read the project instructions and ask me for any missing requirements.
+```
+
+Review the files under `_docs/APP-DEMO/APP-DEMO-001/` in your project.
+Use `project-story-planning` to maintain the project registry and
+`project-story-delivery` when you are ready to work on a documented task.
+Skill instructions and document templates are in English. Each document
+records the language of its text in the `language:` header (an ISO 639-1
+code such as `en` or `it`), and agents write the text in that language.
+
+To try a complete example before installing anything permanently, follow
+[Your first story](docs/first-story.md). It creates a sample story, stops,
+and resumes it in a new session. It also shows how to run the skills without
+the plugin manager.
+
+## Included skills
+
+| Skill | Use it to |
+| --- | --- |
+| [project-story-docs](skills/project-story-docs/SKILL.md) | Create and maintain story documentation and optional implementation design. |
+| [project-story-planning](skills/project-story-planning/SKILL.md) | Maintain story states and an optional execution plan. |
+| [project-story-delivery](skills/project-story-delivery/SKILL.md) | Work on a documented task, verify it, and prepare its handoff. |
+| [project-issue-tracker](skills/project-issue-tracker/SKILL.md) | Record, triage, track, and verify project issues. |
+| [project-tech-debt](skills/project-tech-debt/SKILL.md) | Record technical debt and evaluate remediation options. |
+| [project-commit-helper](skills/project-commit-helper/SKILL.md) | Prepare scoped commit messages and commands. |
+| [project-changelog](skills/project-changelog/SKILL.md) | Prepare entries using an existing changelog's conventions. |
+| [project-archive](skills/project-archive/SKILL.md) | Archive eligible closed stories, issues, and technical debt. |
+| [project-reopen](skills/project-reopen/SKILL.md) | Reopen a closed or archived story while retaining its history. |
+
+The skills read documents only through the identifiers of the
+`jumpyspec.document/v1` contract, so visible labels and content can be written
+in any language. Documents without the schema declaration are not read or
+changed; see the
+[document contract](contracts/documents/v1/references/document-contract.md).
+
+## Local trials and development
+
+You can clone this repository with Git for local plugin trials and
+development. Keep the plugin checkout separate from the project whose
+documents you are editing. Follow the
+[local installation and development instructions](docs/installation.md#local-trials-and-development).
+
+## Feedback and contributions
+
+Report problems by opening an
+[issue on GitHub](https://github.com/jumpaolo/jumpyspec/issues); the form
+asks for the details needed to reproduce them. Include the agent and version,
+operating system, Python version, JumpySpec version or revision, installation
+route, and the smallest reproducible steps. Use synthetic examples and remove private data
+from logs or documents you share. See [contributor guidance](AGENTS.md).
+
+## License
+
+[MIT](LICENSE).

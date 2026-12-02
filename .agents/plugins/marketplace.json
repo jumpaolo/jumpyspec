@@ -1,0 +1,20 @@
+{
+  "name": "jumpyspec",
+  "interface": {
+    "displayName": "JumpySpec"
+  },
+  "plugins": [
+    {
+      "name": "jumpyspec",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

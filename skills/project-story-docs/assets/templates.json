@@ -1,0 +1,41 @@
+{
+  "templates": [
+    {
+      "file_name": "00_overview.md",
+      "title": "Overview",
+      "description": "Story overview",
+      "body": "<!-- jumpyspec:section document.context -->\n## Context\n\nDescribe the story context.\n\n<!-- jumpyspec:section story.objective -->\n## Objective\n\nDescribe the expected outcome.\n\n<!-- jumpyspec:section story.requirements -->\n## Requirements\n\n- To be defined\n\n<!-- jumpyspec:section story.constraints -->\n## Constraints\n\n- To be defined\n\n<!-- jumpyspec:section story.acceptance -->\n## Acceptance criteria\n\n- To be defined\n"
+    },
+    {
+      "file_name": "01_analysis.md",
+      "title": "Analysis",
+      "description": "Story analysis",
+      "body": "<!-- jumpyspec:section document.scope -->\n## Scope\n\nDefine the scope of the analysis.\n\n<!-- jumpyspec:section story.activities -->\n## Main activities\n\n- To be defined\n\n<!-- jumpyspec:section story.impacts -->\n## Impacts\n\n- To be defined\n\n<!-- jumpyspec:section story.assumptions -->\n## Assumptions\n\n- To be defined\n\n<!-- jumpyspec:section story.open_points -->\n## Open questions\n\n- To be defined\n"
+    },
+    {
+      "file_name": "02_tasklist.md",
+      "title": "Tasklist",
+      "description": "Story tasklist",
+      "body": "<!-- jumpyspec:section document.status_convention -->\n## Status convention\n\n{task_states}\n\n<!-- jumpyspec:section story.phase.F01 -->\n## Phase 01 (F01) - To be defined\n\n<!-- jumpyspec:table story.tasks.F01 state,task,description,dependencies,commits -->\n| Status | Task | Description | Depends On | Commit |\n| --- | --- | --- | --- | --- |\n| [ ] | F01T01 | To be defined | - | - |\n"
+    },
+    {
+      "file_name": "03_decision.md",
+      "title": "Decisions",
+      "description": "Story decisions",
+      "body": ""
+    },
+    {
+      "file_name": "README.md",
+      "title": "README",
+      "description": "Story operational notes",
+      "body": "## Useful commands\n\nFill only after product-owner approval.\n"
+    }
+  ],
+  "design": {
+    "file_name": "04_design.md",
+    "title": "Design",
+    "description": "Story implementation design",
+    "body": "## Objective and scope\n\nDefine the design objective and covered elements.\n\n## Implementation flow\n\nDescribe the complete flow or only the parts that need design.\n\n## Components\n\n- To be defined\n\n## Implementation details\n\n### Element to design\n\nTo be defined.\n\n## Verification strategy\n\n- To be defined\n\n## Related decisions\n\n- None\n"
+  },
+  "story_title_placeholder": "To be defined"
+}
