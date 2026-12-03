@@ -197,6 +197,36 @@ A local-path install links the checkout instead of copying it: edits in the
 checkout are live, `update` reports the plugin as already live, and the
 checkout must stay in place while the plugin is installed.
 
+## Kiro IDE
+
+Use a supported version of Kiro IDE. Clone JumpySpec or download and extract
+a release. To install JumpySpec as Kiro Agent Skills, copy the nine folders
+inside JumpySpec's `skills/` directory into one of these locations:
+
+| Scope | Destination |
+| --- | --- |
+| Workspace | `.kiro/skills/` under your target project's root |
+| Global | `~/.kiro/skills/` under your home directory (on Windows, `%USERPROFILE%\.kiro\skills\`) |
+
+Keep each folder intact so the skill has its helper scripts, references,
+and assets where present. For example, a workspace install should contain
+`.kiro/skills/project-story-docs/SKILL.md`.
+
+Open the target project in Kiro and click the Kiro icon in the left activity
+bar. Under **Agent Steering & Skills**, look for `project-story-docs` in the
+scope you chose. In a new chat with Kiro's default agent, try
+`/project-story-docs` and ask it to scaffold an English story with code
+`APP-DEMO-001` and title `Catalogue text search` in a sample project.
+If the slash command is unavailable, ask Kiro to use the
+`project-story-docs` skill explicitly. Check that Kiro activates the skill,
+runs its Python helper, and creates
+`_docs/APP-DEMO/APP-DEMO-001/00_overview.md` in the sample project.
+
+To update, replace the copied JumpySpec folders with the folders from the
+new revision. To remove the skills, delete the copied JumpySpec folders.
+Kiro gives workspace skills precedence over global skills with the same name.
+See [Kiro's Agent Skills documentation](https://kiro.dev/docs/skills/).
+
 ## Using the skills in your project
 
 Open your target project, then select the installed plugin's skill in the
@@ -276,3 +306,9 @@ Claude Code was also installed from the GitHub repository through a Git
 marketplace, receiving tracked files only. Host trials on Linux and Windows
 and installation from GitHub in the other agents are still pending. No
 official public marketplace listing is claimed.
+
+Kiro IDE 1.6.32 listed the copied skills under **Workspace** on macOS 26.6.2
+arm64 (December 2026). In that workspace, invoking `project-story-docs`
+ran the Python helper and created the five expected files for
+`APP-DEMO-001`. Global discovery, updating and removing the copied skills,
+and Kiro IDE trials on Linux and Windows remain to be verified.

@@ -96,6 +96,12 @@ run hooks, MCP servers, and skills. JumpySpec contains only skills and their
 Python helper scripts. Check the installation with `grok plugin list`.
 See [Grok Build setup and management](docs/installation.md#grok-build).
 
+## Kiro IDE
+
+Copy the JumpySpec skill folders into Kiro's Agent Skills directory.
+See the [Kiro IDE installation guide](docs/installation.md#kiro-ide) for
+workspace and global setup and a first-use check.
+
 ## First use
 
 Open the project you want to work on in your agent. Start a new session or
