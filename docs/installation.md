@@ -199,9 +199,28 @@ checkout must stay in place while the plugin is installed.
 
 ## Kiro IDE
 
-Use a supported version of Kiro IDE. Clone JumpySpec or download and extract
-a release. To install JumpySpec as Kiro Agent Skills, copy the nine folders
-inside JumpySpec's `skills/` directory into one of these locations:
+Use a supported version of Kiro IDE. Open your target project, then click
+the Kiro icon in the left activity bar to find **Agent Steering & Skills**.
+
+### Import from GitHub
+
+1. In **Agent Steering & Skills**, click **+**, then **Import a skill** and
+   **Import skill from a repository URL**.
+2. Paste the GitHub URL for the individual skill's folder. For example, use
+   this URL for the story documentation skill:
+
+   ```text
+   https://github.com/jumpaolo/jumpyspec/tree/main/skills/project-story-docs
+   ```
+
+3. Repeat with the URL of each skill you want. Open the individual skill
+   folders from the [JumpySpec skills directory on GitHub](https://github.com/jumpaolo/jumpyspec/tree/main/skills)
+   to copy their URLs.
+
+### Copy from a local checkout or release
+
+Clone JumpySpec or download and extract a release. Copy the folders you
+want from JumpySpec's `skills/` directory into one of these locations:
 
 | Scope | Destination |
 | --- | --- |
@@ -212,9 +231,10 @@ Keep each folder intact so the skill has its helper scripts, references,
 and assets where present. For example, a workspace install should contain
 `.kiro/skills/project-story-docs/SKILL.md`.
 
-Open the target project in Kiro and click the Kiro icon in the left activity
-bar. Under **Agent Steering & Skills**, look for `project-story-docs` in the
-scope you chose. In a new chat with Kiro's default agent, try
+### Verify the installation
+
+Under **Agent Steering & Skills**, look for `project-story-docs`. In a new
+chat with Kiro's default agent, try
 `/project-story-docs` and ask it to scaffold an English story with code
 `APP-DEMO-001` and title `Catalogue text search` in a sample project.
 If the slash command is unavailable, ask Kiro to use the
@@ -222,9 +242,10 @@ If the slash command is unavailable, ask Kiro to use the
 runs its Python helper, and creates
 `_docs/APP-DEMO/APP-DEMO-001/00_overview.md` in the sample project.
 
-To update, replace the copied JumpySpec folders with the folders from the
-new revision. To remove the skills, delete the copied JumpySpec folders.
-Kiro gives workspace skills precedence over global skills with the same name.
+For skills installed by copying folders manually, replace those folders
+with the folders from the new revision to update them. Delete the copied
+folders to remove them. Kiro gives workspace skills precedence over global
+skills with the same name.
 See [Kiro's Agent Skills documentation](https://kiro.dev/docs/skills/).
 
 ## Using the skills in your project
@@ -310,5 +331,6 @@ official public marketplace listing is claimed.
 Kiro IDE 1.6.32 listed the copied skills under **Workspace** on macOS 26.6.2
 arm64 (December 2026). In that workspace, invoking `project-story-docs`
 ran the Python helper and created the five expected files for
-`APP-DEMO-001`. Global discovery, updating and removing the copied skills,
-and Kiro IDE trials on Linux and Windows remain to be verified.
+`APP-DEMO-001`. Importing from GitHub, global discovery, updating and removing
+the copied skills, and Kiro IDE trials on Linux and Windows remain to be
+verified.

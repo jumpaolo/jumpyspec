@@ -98,9 +98,10 @@ See [Grok Build setup and management](docs/installation.md#grok-build).
 
 ## Kiro IDE
 
-Copy the JumpySpec skill folders into Kiro's Agent Skills directory.
-See the [Kiro IDE installation guide](docs/installation.md#kiro-ide) for
-workspace and global setup and a first-use check.
+Import individual JumpySpec skills from GitHub in Kiro, or copy all nine
+skill folders from a local checkout or release. See the
+[Kiro IDE installation guide](docs/installation.md#kiro-ide) for both
+installation methods and a first-use check.
 
 ## First use
 
