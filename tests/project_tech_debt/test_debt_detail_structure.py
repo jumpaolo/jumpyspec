@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from io import StringIO
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -194,10 +195,16 @@ class DebtOptionsMigrationTest(unittest.TestCase):
                 self.skipTest("git is required to verify patch application")
             patch_file = root / "td-options.patch"
             patch_file.write_bytes(preview.stdout)
+            git_config = root / "gitconfig"
+            git_config.write_text("[core]\n\tautocrlf = true\n", encoding="utf-8", newline="\n")
+            git_env = {**os.environ, "GIT_CONFIG_GLOBAL": str(git_config)}
+            apply_patch = [git, "-c", "core.autocrlf=false", "apply", "--whitespace=nowarn"]
             for args in (["--check"], []):
-                applied = subprocess.run([git, "apply", *args, str(patch_file)], cwd=root, capture_output=True)
+                applied = subprocess.run([*apply_patch, *args, str(patch_file)], cwd=root,
+                                         env=git_env, capture_output=True)
                 self.assertEqual(applied.returncode, 0, applied.stderr)
-            self.assertEqual({path: path.read_bytes() for path in before}, before | expected)
+            for path, content in (before | expected).items():
+                self.assertEqual(path.read_bytes(), content, str(path.relative_to(root)))
             repeated = subprocess.run(command, cwd=root, capture_output=True)
             self.assertEqual(repeated.stdout, b"")
             self.assertIn(b"0 proposed, 3 already marked, 2 skipped", repeated.stderr)
