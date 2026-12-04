@@ -6,6 +6,7 @@ document without the schema declaration is not managed and is not read.
 """
 from __future__ import annotations
 
+from collections import Counter
 from functools import lru_cache
 import json
 from pathlib import Path
@@ -352,6 +353,59 @@ def table_indices(text: str, key: str) -> list[int]:
     if len(cells) != len(table_definition(key)["columns"]) or any(not c for c in cells):
         raise ValueError(f"Invalid column count for {key}")
     return [text[:tagged.start()].count("\n")]
+
+
+def debt_options(text: str) -> tuple[list[dict[str, str]], list[str]]:
+    """Return valid rows and row ID warnings from the optional marked options table."""
+    require_schema(text)
+    key = "debt.options"
+    tagged = _tagged(text, "table", key, r"^\|[^\r\n]*\|[ \t]*\r?$")
+    if tagged is None:
+        return [], []
+
+    definition = table_definition(key)
+    options = section(text, definition["section"])
+    if options is None or not options.start("body") <= tagged.start() < options.end("body"):
+        raise ValueError(f"Table {key} must be inside the {definition['section']} section")
+    preceding = mask_code(text[options.start("body"):tagged.start()])
+    if re.search(r"(?m)^(?:# |<!-- jumpyspec:section )", preceding):
+        raise ValueError(f"Table {key} must be inside the {definition['section']} section")
+
+    columns = definition["columns"]
+    width = len(columns)
+    row_id = definition["row_id"]
+    lines = text[tagged.start():options.end("body")].splitlines()
+    start = text.count("\n", 0, tagged.start()) + 1
+    header = row_cells(lines[0])
+    if header is None or len(header) != width or not all(header):
+        raise ValueError(f"Invalid table header for {key} at line {start}: expected {width} non-empty labels")
+    separator = row_cells(lines[1]) if len(lines) > 1 else None
+    if separator is None or len(separator) != width or not all(re.fullmatch(r":?-+:?", cell) for cell in separator):
+        raise ValueError(f"Invalid table separator for {key} at line {start + 1}: expected {width} delimiter cells")
+
+    candidates = []
+    for index, line in enumerate(lines[2:], start + 2):
+        if not re.search(r"(?<!\\)\|", line):
+            break
+        cells = row_cells(line)
+        if cells is None or len(cells) != width:
+            raise ValueError(f"Invalid row in {key} at line {index}: expected {width} cells with outer pipes")
+        candidates.append((index, dict(zip(columns, cells))))
+
+    id_column = row_id["column"]
+    counts = Counter(row[id_column] for _, row in candidates)
+    rows = []
+    warnings = []
+    for index, row in candidates:
+        code = row[id_column]
+        if not re.fullmatch(row_id["pattern"], code):
+            warnings.append(f"Invalid option ID {code!r} in {key} at line {index}: "
+                            "expected a positive decimal integer without leading zeros")
+        elif counts[code] > 1:
+            warnings.append(f"Duplicate option ID {code!r} in {key} at line {index}")
+        else:
+            rows.append(row)
+    return rows, warnings
 
 
 STATE_VALUE = r"[ \t]*`?(\[[ ~!>x\-a]\])`?([^\r\n]*)\r?$"

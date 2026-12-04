@@ -64,13 +64,47 @@ Sections, each preceded by its semantic marker; labels may be translated on requ
 
 - Context (`document.context`): where debt occurs, why it exists, current pattern; code examples when useful.
 - Impact (`debt.impact`): maintainability, risk, future evolution.
-- Remediation options (`debt.options`): `| # | Pattern | Pros | Cons |`.
-- Recommended fix (`debt.recommendation`): choice, reasons, technologies, and whether one intervention or several stories are appropriate.
+- Remediation options (`debt.options`): populate the marked table with one row per option. Use the `option` column for the option number and keep the declared column order when translating the labels. Add prose before or after the table in the same section as needed.
+- Recommended fix (`debt.recommendation`): choice, reasons, technologies, and whether one intervention or several stories are appropriate. The prose may cite an option by number.
 - Notes (`debt.notes`): constraints and cross-references.
 
 Other sections, such as closure or dated reviews, may be added without a marker.
 
 For large debt describe decomposition and existing story IDs; for small debt describe the single intervention needed.
+
+See the complete [English example](examples/en/TD-0001.md) and
+[Italian example](examples/it/TD-0001.md).
+
+## Previewing migration of existing details
+
+From the target repository root, run the preview with the absolute path to the
+installed skill and the project docs directory. Use a shell that redirects
+native output byte-for-byte, such as Git Bash on Windows.
+
+```bash
+python3 "$skill_dir/scripts/preview_debt_options_migration.py" "_docs/APP-DEMO" > td-options.patch
+```
+
+The preview scans `_tech_debt/TD-NNNN.md` and
+`_archive/tech_debt/TD-NNNN.md` within that project. It prints a unified diff
+and reports skipped files with reasons on stderr. A nonzero exit status means
+the preview found details that need review or could not locate any details.
+The patch can still contain proposals for valid details. Already marked,
+valid tables produce no diff. A proposal adds only the marker line,
+preserving all existing file bytes, including text, headers, cells, and
+line endings. Existing placeholder rows are preserved too.
+
+Review the patch and the skipped-file report before applying any changes.
+After approval, check and apply the reviewed patch from the same directory.
+
+```bash
+git apply --check --whitespace=nowarn td-options.patch
+git apply --whitespace=nowarn td-options.patch
+```
+
+Generate and review a new patch if the source details change before
+application. Details with missing schema or section markers, ambiguous
+tables, malformed rows, or invalid option IDs need individual review.
 
 ## Promotion and resolution
 

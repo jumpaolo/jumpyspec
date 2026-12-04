@@ -9,8 +9,8 @@ from pathlib import Path
 import re
 import sys
 
-from debt_templates import add_language_argument, catalog, detect_language, render, select_language, severity
-from document_contract import (before_table, contract, enum_choices, enum_labels, label, marker, message,
+from debt_templates import add_language_argument, detect_language, render, select_language, severity
+from document_contract import (before_table, contract, debt_options, enum_choices, enum_labels, label, marker, message,
                                require_schema, section, table_indices)
 
 
@@ -103,17 +103,13 @@ def build_register_header(project_code: str, author: str, language: str = "en") 
                   date=datetime.now().strftime("%Y-%m-%d %H:%M:%S"))
 
 
-def build_detail_body(debt: TechDebt) -> str:
-    labels = enum_labels("debt.state")
-    body = catalog()["detail"].split("-->\n", 1)[1]
-    return body.format_map(dict(code=debt.code, title=debt.title, area=wrap_area(debt.area),
-        severity=debt.severity, status=debt.status, status_label=labels[debt.status], story=debt.story))
-
-
-def build_detail_header(debt: TechDebt, author: str, language: str = "en") -> str:
-    header = catalog()["detail"].split("-->\n", 1)[0] + "-->\n"
-    return header.format_map(dict(code=debt.code, title=debt.title, author=author, language=language,
-                                 date=datetime.now().strftime("%Y-%m-%d %H:%M:%S")))
+def build_detail(debt: TechDebt, author: str, language: str) -> str:
+    return render(
+        "detail", code=debt.code, title=debt.title, author=author, language=language,
+        date=datetime.now().strftime("%Y-%m-%d %H:%M:%S"), area=wrap_area(debt.area),
+        severity=debt.severity, status=debt.status, status_label=enum_labels("debt.state")[debt.status],
+        story=debt.story,
+    )
 
 
 def wrap_area(area: str) -> str:
@@ -256,15 +252,15 @@ def add_tech_debt(
 
     try:
         updated_register = insert_register_row(register_path.read_text(encoding="utf-8"), debt)
+        detail = build_detail(debt, author, language)
+        _, warnings = debt_options(detail)
+        if warnings:
+            raise ValueError(", ".join(warnings))
     except ValueError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
 
-    detail_path.write_text(
-        build_detail_header(debt, author, language) + build_detail_body(debt),
-        encoding="utf-8",
-        newline="\n",
-    )
+    detail_path.write_text(detail, encoding="utf-8", newline="\n")
     print(f"write {detail_path}")
 
     register_path.write_text(updated_register, encoding="utf-8", newline="\n")
