@@ -60,7 +60,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("project_docs", type=Path, help="Project documentation directory relative to the repository root")
     args = parser.parse_args()
-    root = Path.cwd()
+    root = Path.cwd().resolve()
     docs = args.project_docs.resolve()
     if not docs.is_dir() or not docs.is_relative_to(root):
         parser.error("project_docs must be a directory inside the current working directory")
