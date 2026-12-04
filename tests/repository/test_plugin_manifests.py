@@ -1,6 +1,7 @@
 """Native package metadata, canonical identity propagation, and read-only drift checks."""
 from pathlib import Path
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -22,10 +23,7 @@ class PluginManifestTest(unittest.TestCase):
         self.root = Path(temporary.name)
         self.project = self.root / "source checkout with spaces"
         self.project.mkdir()
-        source = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
-        version = tomllib.loads(source)["project"]["version"]
-        fixture = source.replace(f'version = "{version}"', 'version = "1.2.3"', 1)
-        (self.project / "pyproject.toml").write_text(fixture, encoding="utf-8")
+        shutil.copyfile(ROOT / "pyproject.toml", self.project / "pyproject.toml")
         self.output = self.root / "staged plugin with spaces"
 
     def run_cli(self, *args):
@@ -48,7 +46,7 @@ class PluginManifestTest(unittest.TestCase):
     def test_single_identity_change_propagates_to_every_native_manifest_and_catalog(self):
         path = self.project / "pyproject.toml"
         text = path.read_text(encoding="utf-8").replace('name = "jumpyspec"', 'name = "example-framework"')
-        text = text.replace('version = "1.2.3"', 'version = "0.2.3"').replace('publisher = "jumpaolo"', 'publisher = "sample-team"')
+        text = text.replace('version = "0.1.0"', 'version = "0.2.3"').replace('publisher = "jumpaolo"', 'publisher = "sample-team"')
         text = text.replace('github.com/jumpaolo/jumpyspec', 'github.com/sample-team/example-framework')
         path.write_text(text, encoding="utf-8")
         self.success(self.run_cli())
@@ -92,7 +90,7 @@ class PluginManifestTest(unittest.TestCase):
 
     def test_invalid_source_metadata_fails_before_any_output_is_created(self):
         path = self.project / "pyproject.toml";original = path.read_text(encoding="utf-8")
-        changes = [('version = "1.2.3"', 'version = "v1.2.3"'),
+        changes = [('version = "0.1.0"', 'version = "v0.1.0"'),
                    ('name = "jumpyspec"', 'name = "../other"'),
                    ('publisher = "jumpaolo"', 'publisher = "different-owner"')]
         for old, new in changes:

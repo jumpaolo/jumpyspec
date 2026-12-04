@@ -4,16 +4,6 @@ All notable changes to this project are documented in this file.
 
 The format follows Keep a Changelog and the project uses Semantic Versioning.
 
-## [0.1.1] - 2026-12-04
-
-### Added
-
-- Kiro IDE installation instructions for importing skills from GitHub or copying them into a workspace.
-
-### Fixed
-
-- Technical debt remediation options now use an optional marked table so readers can display them as structured data. Existing v1 details remain valid.
-
 ## [0.1.0] - 2026-12-02
 
 ### Added
