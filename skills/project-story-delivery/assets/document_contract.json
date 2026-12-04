@@ -75,6 +75,28 @@
         "Detail"
       ]
     },
+    "debt.options": {
+      "section": "debt.options",
+      "optional": true,
+      "columns": [
+        "option",
+        "pattern",
+        "pros",
+        "cons"
+      ],
+      "labels": [
+        "#",
+        "Pattern",
+        "Pros",
+        "Cons"
+      ],
+      "row_id": {
+        "column": "option",
+        "pattern": "^[1-9][0-9]*$",
+        "unique": "table",
+        "on_invalid": "warn_and_skip_row"
+      }
+    },
     "plan.order": {
       "columns": [
         "priority",

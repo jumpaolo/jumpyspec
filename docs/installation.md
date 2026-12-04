@@ -197,6 +197,57 @@ A local-path install links the checkout instead of copying it: edits in the
 checkout are live, `update` reports the plugin as already live, and the
 checkout must stay in place while the plugin is installed.
 
+## Kiro IDE
+
+Use a supported version of Kiro IDE. Open your target project, then click
+the Kiro icon in the left activity bar to find **Agent Steering & Skills**.
+
+### Import from GitHub
+
+1. In **Agent Steering & Skills**, click **+**, then **Import a skill** and
+   **Import skill from a repository URL**.
+2. Paste the GitHub URL for the individual skill's folder. For example, use
+   this URL for the story documentation skill:
+
+   ```text
+   https://github.com/jumpaolo/jumpyspec/tree/main/skills/project-story-docs
+   ```
+
+3. Repeat with the URL of each skill you want. Open the individual skill
+   folders from the [JumpySpec skills directory on GitHub](https://github.com/jumpaolo/jumpyspec/tree/main/skills)
+   to copy their URLs.
+
+### Copy from a local checkout or release
+
+Clone JumpySpec or download and extract a release. Copy the folders you
+want from JumpySpec's `skills/` directory into one of these locations:
+
+| Scope | Destination |
+| --- | --- |
+| Workspace | `.kiro/skills/` under your target project's root |
+| Global | `~/.kiro/skills/` under your home directory (on Windows, `%USERPROFILE%\.kiro\skills\`) |
+
+Keep each folder intact so the skill has its helper scripts, references,
+and assets where present. For example, a workspace install should contain
+`.kiro/skills/project-story-docs/SKILL.md`.
+
+### Verify the installation
+
+Under **Agent Steering & Skills**, look for `project-story-docs`. In a new
+chat with Kiro's default agent, try
+`/project-story-docs` and ask it to scaffold an English story with code
+`APP-DEMO-001` and title `Catalogue text search` in a sample project.
+If the slash command is unavailable, ask Kiro to use the
+`project-story-docs` skill explicitly. Check that Kiro activates the skill,
+runs its Python helper, and creates
+`_docs/APP-DEMO/APP-DEMO-001/00_overview.md` in the sample project.
+
+For skills installed by copying folders manually, replace those folders
+with the folders from the new revision to update them. Delete the copied
+folders to remove them. Kiro gives workspace skills precedence over global
+skills with the same name.
+See [Kiro's Agent Skills documentation](https://kiro.dev/docs/skills/).
+
 ## Using the skills in your project
 
 Open your target project, then select the installed plugin's skill in the
@@ -276,3 +327,10 @@ Claude Code was also installed from the GitHub repository through a Git
 marketplace, receiving tracked files only. Host trials on Linux and Windows
 and installation from GitHub in the other agents are still pending. No
 official public marketplace listing is claimed.
+
+Kiro IDE 1.6.32 listed the copied skills under **Workspace** on macOS 26.6.2
+arm64 (December 2026). In that workspace, invoking `project-story-docs`
+ran the Python helper and created the five expected files for
+`APP-DEMO-001`. Importing from GitHub, global discovery, updating and removing
+the copied skills, and Kiro IDE trials on Linux and Windows remain to be
+verified.
