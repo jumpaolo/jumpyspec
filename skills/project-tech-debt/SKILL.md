@@ -40,6 +40,7 @@ New scaffolds use semantic IDs independent of translated labels. Read the [docum
 
 - `references/tech-debt-reference.md`: metadata, registry, details, states, and archival.
 - `scripts/scaffold_tech_debt.py`: deterministic scaffold/registration.
+- `scripts/preview_debt_options_migration.py`: review a patch for active and archived v1 details with an unmarked options table before applying changes.
 - Keep `_tech_debt/`, `00_tech_debt.md`, `TD-NNNN.md`. IDs are progressive four-digit values and never reused, even for archived or registry-only items.
 - Debt backlog and story work backlog remain separate.
 - Prefer incremental updates; simple debts may remain registry-only. Create details for analysis, alternatives, or technology choices.
