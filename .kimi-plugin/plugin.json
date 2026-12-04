@@ -1,6 +1,6 @@
 {
   "name": "jumpyspec",
-  "version": "0.1.1",
+  "version": "0.1.0",
   "description": "Reusable agent skills for project documentation, planning, delivery, issue tracking, technical debt, commits, and changelogs.",
   "homepage": "https://github.com/jumpaolo/jumpyspec",
   "license": "MIT",

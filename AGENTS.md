@@ -55,28 +55,3 @@ skill's documented workflow.
 - Agents must have human authorization for commits, pushes, pull requests,
   tags, and releases. Honor authorization already given for the agreed scope;
   prepare and validate the work before requesting publication approval.
-
-### Release checklist
-
-1. Prepare release changes on an activity branch based on `develop`. Confirm
-   the release version, date, and changes intended for distribution.
-2. Set `[project].version` in `pyproject.toml`, refresh `uv.lock` with
-   `uv lock`, and regenerate the provider manifests and catalogs with
-   `uv run --frozen python scripts/sync_plugin_manifests.py`. Review the
-   generated diff and keep dependency upgrades scoped to the release plan.
-3. Add a dated version section to `CHANGELOG.md` in its existing format.
-   Summarize user-facing changes and compatibility implications. Preserve
-   earlier entries and track the document schema version independently.
-4. Verify the candidate with `uv lock --check`,
-   `uv run --frozen python scripts/sync_plugin_manifests.py --check`,
-   `uv run --frozen python scripts/sync_document_contract.py --check`, and
-   `uv run --frozen pytest`. Run relevant provider checks for installation
-   or invocation changes and record the environments and results.
-5. Integrate the preparation into `develop` and verify CI on the resulting
-   release candidate. Open or update the release pull request from `develop`
-   to `main` with the release version, summary, and verification results.
-   Use a merge commit for this pull request.
-6. Verify that the resulting `main` commit has the intended release version
-   and tested content. With publication authorization, tag that commit
-   `vX.Y.Z` and publish the GitHub release from that tag using the matching
-   changelog entry as the release notes.
