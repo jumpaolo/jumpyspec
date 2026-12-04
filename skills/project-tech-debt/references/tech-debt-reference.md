@@ -96,10 +96,12 @@ line endings. Existing placeholder rows are preserved too.
 
 Review the patch and the skipped-file report before applying any changes.
 After approval, check and apply the reviewed patch from the same directory.
+The per-command override prevents automatic CRLF conversion from
+`core.autocrlf`. Git still honors explicit attributes in the target project.
 
 ```bash
-git apply --check --whitespace=nowarn td-options.patch
-git apply --whitespace=nowarn td-options.patch
+git -c core.autocrlf=false apply --check --whitespace=nowarn td-options.patch
+git -c core.autocrlf=false apply --whitespace=nowarn td-options.patch
 ```
 
 Generate and review a new patch if the source details change before
