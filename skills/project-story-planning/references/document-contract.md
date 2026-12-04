@@ -164,6 +164,7 @@ Current tooling does not implement arbitrary column reordering or extra columns.
 | `story.tasks.Fxx` (for example `story.tasks.F01`) | `state,task,description,dependencies,commits` |
 | `issue.register` | `state,id,title,area,severity,origin,links,outcome` |
 | `debt.register` | `state,id,area,description,severity,story,detail` |
+| `debt.options` | `option,pattern,pros,cons` |
 | `plan.order` | `priority,story,state,delivery,conditions` |
 
 The `state` column of `story.tasks.Fxx` holds a symbol from the `task.state`
@@ -216,13 +217,64 @@ check), or that the debt can be archived: only `[x]` is archived. An
 evergreen debt stays `[e]` even with linked stories. `[>]` is an additive
 extension of v1: documents written without it remain valid.
 
+A TD detail can contain one marked `debt.options` table in the
+`debt.options` section. Readers distinguish the section and table by
+marker type. They map cells by position in the declared order
+`option,pattern,pros,cons`. The default English labels are `#`, `Pattern`,
+`Pros`, and `Cons`. Authors can choose the visible labels in the document's
+language. The labels have no effect on the cell mapping.
+
+The section may contain Markdown prose before and after the table. Use blank
+lines to separate the prose from the table block. Readers render the prose
+in place and render the structured table in place of its Markdown block.
+
+```markdown
+<!-- jumpyspec:section debt.options -->
+## Remediation options
+
+Both approaches fit in one release.
+
+<!-- jumpyspec:table debt.options option,pattern,pros,cons -->
+| # | Pattern | Pros | Cons |
+| --- | --- | --- | --- |
+| 1 | Add a search index | Faster lookups | Extra disk space |
+
+Confirm the available disk space before scheduling the work.
+```
+
+The header has four non-empty labels. The separator has four Markdown
+delimiter cells, and each data row has exactly four cells, with leading
+and trailing pipes. Escape a pipe within a cell as `\|`. The `option`
+cell is the row identifier. Assign positive decimal integers in sequence
+starting at `1`. An ID matches `^[1-9][0-9]*$` after trimming cell
+whitespace, with no leading zeros, and is unique within the table.
+Preserve IDs when reordering or removing options. Gaps are valid. A table
+with just the header and separator is valid.
+
+An empty or invalid option ID makes its row invalid. A duplicate option ID
+makes every row with that ID invalid. Readers report a warning for each
+invalid row and keep the remaining valid rows in document order.
+
+An invalid or duplicate marker, a table outside the options section, or a
+malformed header, separator or data row is a structure error. The optional
+marker is an additive change to `jumpyspec.document/v1`. A detail without
+it remains valid and its unmarked options stay as section content.
+
+The `debt.recommendation` section may mention an option by number in
+prose, for example “Choose option 1.” This is human-readable text. The
+contract defines no machine-readable reference or cross-reference
+validation for this section.
+
+The `Marker | State | Meaning` table in the issue register is a legend for
+readers and has no `jumpyspec:table` marker.
+
 ```markdown
 <!-- jumpyspec:table issue.register state,id,title,area,severity,origin,links,outcome -->
 | State | ID | Title | Area | Severity | Origin | Stories / tasks / TD | Outcome |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 ```
 
-Fenced code examples are not document structure. Duplicate IDs, malformed
+Fenced code examples are not document structure. Duplicate marker IDs, malformed
 markers, invalid column declarations, and unsupported schema versions produce
 errors before the relevant update. A well-formed marker with an identifier
 unknown to the reader, for example one added by a later additive extension,
