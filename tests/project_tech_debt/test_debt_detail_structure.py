@@ -1,12 +1,14 @@
 """Debt details mark the area field and the standard sections, read by key whatever the labels."""
 from __future__ import annotations
 
+from io import StringIO
 from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 SKILL = Path(__file__).parents[2] / "skills" / "project-tech-debt"
 SCRIPT = SKILL / "scripts" / "scaffold_tech_debt.py"
@@ -14,6 +16,7 @@ MIGRATION = SKILL / "scripts" / "preview_debt_options_migration.py"
 sys.path.insert(0, str(SKILL / "scripts"))
 
 import document_contract  # noqa: E402
+import preview_debt_options_migration  # noqa: E402
 
 SECTIONS = ("document.context", "debt.impact", "debt.options", "debt.recommendation", "debt.notes")
 OPTIONS_MARKER = "<!-- jumpyspec:table debt.options option,pattern,pros,cons -->\n"
@@ -125,6 +128,22 @@ class DebtDetailStructureTest(unittest.TestCase):
 
 
 class DebtOptionsMigrationTest(unittest.TestCase):
+    def test_preview_accepts_an_alias_for_the_working_directory(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            docs = root / "_docs/APP-DEMO"
+            active = docs / "_tech_debt"
+            active.mkdir(parents=True)
+            (active / "TD-0001.md").write_bytes(example().encode())
+            alias = root / "_docs" / ".."
+            with (
+                patch.object(Path, "cwd", return_value=alias),
+                patch.object(sys, "argv", [str(MIGRATION), str(docs)]),
+                patch.object(sys, "stderr", new_callable=StringIO) as diagnostics,
+            ):
+                self.assertEqual(preview_debt_options_migration.main(), 0)
+            self.assertIn("0 proposed, 1 already marked, 0 skipped", diagnostics.getvalue())
+
     def test_preview_active_and_archived_details_and_applies_only_the_reviewed_marker_lines(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -161,7 +180,7 @@ class DebtOptionsMigrationTest(unittest.TestCase):
 
             command = [sys.executable, "-B", str(MIGRATION), str(docs)]
             preview = subprocess.run(command, cwd=root, capture_output=True)
-            self.assertEqual(preview.returncode, 1)
+            self.assertEqual(preview.returncode, 1, preview.stderr)
             self.assertIn(b"TD-0003.md: Invalid row in debt.options", preview.stderr)
             self.assertIn(b"TD-0005.md: Duplicate option ID '1'", preview.stderr)
             self.assertIn(b"2 proposed, 1 already marked, 2 skipped", preview.stderr)
