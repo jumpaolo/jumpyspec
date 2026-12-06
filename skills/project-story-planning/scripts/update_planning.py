@@ -64,8 +64,8 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--author",
-        default="Codex",
-        help="Author value to write when planning.md must be created. Default: Codex.",
+        default="JumpySpec",
+        help="Author used when creating planning.md. Default: JumpySpec.",
     )
     parser.add_argument("--updated-by", help="Real identity updating an existing execution plan, when changed.")
     parser.add_argument("--execution-proposal", type=Path, help="Complete ordered JSON proposal for an existing execution plan; never creates a plan implicitly.")

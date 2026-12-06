@@ -439,7 +439,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("project_code")
     parser.add_argument("--project-root", default=".")
     parser.add_argument("--docs-root")
-    parser.add_argument("--author", default="Codex", help="Creation identity; never overwrites the existing author")
+    parser.add_argument("--author", default="JumpySpec", help="Author used when creating an execution plan. Default: JumpySpec.")
     parser.add_argument("--updated-by", help="Real identity of latest update; required for changes")
     parser.add_argument("--mode", choices=("create", "sync", "validate", "show"), default="sync")
     parser.add_argument("--proposal", type=Path, help="Complete JSON array in PO order; see execution-plan-reference.md")

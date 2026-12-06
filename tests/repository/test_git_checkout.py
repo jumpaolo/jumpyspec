@@ -1,6 +1,7 @@
 """Check the plugin as a Git clone delivers it: tracked files only, no development tools."""
 from __future__ import annotations
 
+import json
 from pathlib import Path
 import re
 import shutil
@@ -80,6 +81,39 @@ class GitCheckoutTest(unittest.TestCase):
                 result = self.run_isolated(script, "--help")
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertIn("usage:", result.stdout.lower())
+
+    def test_document_author_defaults_and_explicit_attribution(self) -> None:
+        for author, author_args in (("JumpySpec", ()), ("Demo Agent", ("--author", "Demo Agent"))):
+            with self.subTest(author=author):
+                project = self.working / author
+                docs = project / "_docs/APP-DEMO"
+                proposal = self.working / "proposal.json"
+                proposal.write_text(json.dumps([{
+                    "story": "APP-DEMO-001",
+                    "next_delivery": "Implement catalogue search",
+                    "conditions": "-",
+                }]), encoding="utf-8")
+                commands = (
+                    ("project-story-docs", "scaffold_story_docs.py", "APP-DEMO-001",
+                     "--title", "Catalogue search", "--with-design"),
+                    ("project-story-planning", "update_planning.py", "APP-DEMO"),
+                    ("project-story-planning", "manage_execution_plan.py", "APP-DEMO",
+                     "--mode", "create", "--proposal", str(proposal), "--updated-by", "Demo Operator"),
+                    ("project-issue-tracker", "scaffold_issues.py", "APP-DEMO",
+                     "--add", "--title", "Example issue", "--area", "Catalogue"),
+                    ("project-tech-debt", "scaffold_tech_debt.py", "APP-DEMO",
+                     "--add", "--description", "Example debt", "--area", "Catalogue"),
+                )
+                for skill, script, *args in commands:
+                    result = self.run_isolated(self.clone / "skills" / skill / "scripts" / script,
+                                               *args, "--project-root", str(project), *author_args)
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+                documents = sorted(docs.rglob("*.md"))
+                self.assertEqual(len(documents), 12)
+                for document in documents:
+                    with self.subTest(document=document.relative_to(docs)):
+                        self.assertIn(f"\nauthor: {author}\n", document.read_text(encoding="utf-8"))
 
     def test_story_helpers_write_lf_documents_from_the_clone(self) -> None:
         project = self.working / "project"
