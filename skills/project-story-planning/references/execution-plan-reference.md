@@ -37,7 +37,7 @@ Example IDs are illustrative, not an actual proposal. Follow project language. T
 
 A state cell starts with the state symbol, bare or in backticks, optionally followed by a label; a label alone is not a state. Preserve the cell style when aligning with planning; a new label is the English state label. Priorities must be consecutive 1..n in row order. Story cells may contain relative Markdown links. All links must resolve inside the project's documentation directory. Escape pipes with `\|`. Anchors must be actual Markdown headings or explicit IDs/names, not plain task text.
 
-Preserve original `date` and `author` literally, including date-only values; missing creation metadata blocks changes rather than inviting invention. Keep only the latest `updated` (date, time, UTC offset) and real `updated_by`. New plans record the language of their text in `language:`. `--author` applies only to creation; actual changes require `--updated-by`, e.g. Codex without invented model/persona details. Legacy plans lacking update fields can be synchronized explicitly; validate/show/no-op must not write.
+Preserve original `date` and `author` literally, including date-only values; missing creation metadata blocks changes rather than inviting invention. Keep only the latest `updated` (date, time, UTC offset) and real `updated_by`. New plans record the language of their text in `language:`. `--author` applies only to creation and defaults to `JumpySpec`; actual changes require `--updated-by`, e.g. Codex without invented model/persona details. Legacy plans lacking update fields can be synchronized explicitly; validate/show/no-op must not write.
 
 ## Proposing order and meaning
 

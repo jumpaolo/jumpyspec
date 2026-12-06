@@ -179,7 +179,7 @@ Parameters:
 - `--project-code`: optional with a story code, where it must match the story prefix; required with `--next`.
 - `--project-root`: target project root; default is the current working directory.
 - `--docs-root`: the folder containing the project folder, for an area layout such as `_docs/<area>/`.
-- `--author`: metadata author; default `Codex`.
+- `--author`: metadata author for new documents, defaulting to `JumpySpec`.
 - `--language <code>`: ISO 639-1 code of the document text, written in the header; default: the language of the project's existing documents, else `en`.
 - `--with-design`: include the optional design.
 - `--force`: overwrite only when the user explicitly requested replacement.
