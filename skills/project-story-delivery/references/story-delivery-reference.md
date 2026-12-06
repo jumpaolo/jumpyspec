@@ -36,13 +36,31 @@ The script changes only rows of the marked task tables and finds the task by the
 
 Stay within the task; avoid unrelated changes and large out-of-scope refactors. Check formal and syntactic validity and relevant executable tests. If checks cannot run, state that explicitly.
 
+### Open questions and decisions
+
+Compare the task outcome with the story analysis and decision log before
+completion. In `01_analysis.md`, mark an affected question `[resolved]` when
+it is fully answered and reference the task or decision that resolved it.
+Keep partially answered questions `[open]` and record what is still missing.
+
+In `03_decision.md`, record actual choices confirmed by the product owner,
+or choices made by the agent under explicit delegation. Use the story
+documentation skill when available and preserve the decision format,
+including `Decided by`. If a choice required by the task is still pending,
+record the blocker and keep the task open.
+
+For example, if `F01T01` resolves `PA01` through verified implementation
+and the product owner confirms `D01` for `PA02`, link those questions to
+`F01T01` and `D01` respectively. A third question still awaiting an answer
+stays `[open]`.
+
 ### Handoff
 
 Before a commit:
 
 - For the last task and an existing changelog, invoke `project-changelog` in `propose` mode, show the diff, and follow its confirmation rules.
 - Do not create a missing changelog or let its absence block closure.
-- Explain what changed, checks performed/missing, and open questions.
+- Explain what changed, checks performed/missing, and questions still open. Report any story document updates that could not be made.
 - Await product-owner review and an explicit commit request.
 
 ## Registry and execution plan

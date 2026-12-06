@@ -22,12 +22,12 @@ After verification, use `--status done`; append an actual commit with `--add-com
 ## Workflow
 
 1. Select one phase or task unless there is an explicit, justified exception.
-2. Read at least the overview, analysis, and tasklist.
+2. Read at least the overview, analysis, and tasklist. Consult the decision log for choices that affect the selected work.
 3. Explain the intended changes, affected areas, and dependencies before editing code.
 4. Mark the selected task in progress. For a reopened `[r]` or suspended `[s]` story, an explicitly authorized start/resumption also changes only its planning row to `[~]`, even if the task was already in progress. Later synchronization resumes aggregation.
 5. Implement only the work needed for the selected task.
 6. Verify formal validity, syntax, and executable checks appropriate to the change.
-7. Mark the task completed only after the minimum checks pass or missing checks are justified.
+7. Before marking the task completed, [update the affected open questions and decisions](references/story-delivery-reference.md#open-questions-and-decisions). Mark it completed only after the minimum checks pass or missing checks are justified.
 8. If the project registry exists and `project-story-planning` is available, synchronize it. If an execution plan also exists, apply its synchronization point: check the next delivery and conditions against current sources, show the diff, and validate. Task status alone does not establish plan alignment. If unavailable or unsuccessful, report pending alignment; do not duplicate the planning workflow or rewrite ranking.
 9. Only when completing the last story task and a changelog already exists, invoke `project-changelog` in `propose` mode before handoff. Show its diff and follow that skill's confirmation rules. Do not create a missing changelog or block closure because one is absent.
 10. Hand off the outcome for functional/document review and the product owner's commit decision.
