@@ -10,8 +10,9 @@ some agents; others are still pending. See
 
 ## Install the plugin
 
-Use your agent's native plugin manager. JumpySpec includes one shared set of
-skills for Codex, Claude Code, Cursor, Kimi Code, Antigravity, and Grok Build.
+Use your agent's native plugin manager where one is available. JumpySpec
+includes one shared set of skills for Codex, Claude Code, Cursor, Kimi Code,
+Antigravity, Grok Build, OpenCode, and Kiro IDE.
 
 You need **Python 3.12 or newer** to run the skills' helper scripts, and an
 agent able to execute commands in your project. Normal use needs only the
@@ -95,6 +96,22 @@ Grok asks you to trust a plugin before installing it, because plugins can
 run hooks, MCP servers, and skills. JumpySpec contains only skills and their
 Python helper scripts. Check the installation with `grok plugin list`.
 See [Grok Build setup and management](docs/installation.md#grok-build).
+
+### OpenCode
+
+OpenCode picks up skill folders directly. Clone the repository, then add its
+`skills` folder to `opencode.json` in the target project or in your global
+configuration:
+
+```jsonc
+{
+  "$schema": "https://opencode.ai/config.json",
+  "skills": ["/absolute/path/to/jumpyspec/skills"]
+}
+```
+
+OpenCode reloads configuration when it changes. See
+[OpenCode setup and limitations](docs/installation.md#opencode).
 
 ### Kiro IDE
 
