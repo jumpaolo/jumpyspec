@@ -57,8 +57,23 @@ cached copy; do not assume checkout edits are immediately active.
 
 Remove the installed plugin with `codex plugin remove jumpyspec@jumpyspec`,
 then the marketplace with `codex plugin marketplace remove jumpyspec`.
-`codex plugin marketplace upgrade` refreshes Git marketplaces only; it does
-not refresh a local-path marketplace. Verify the installed version afterwards. See the official [Codex plugin commands](https://learn.chatgpt.com/docs/developer-commands?surface=cli).
+
+### Update Codex
+
+For a Git marketplace, refresh its catalog, install the selected version,
+and inspect the result.
+
+```sh
+codex plugin marketplace upgrade jumpyspec
+codex plugin add jumpyspec@jumpyspec
+codex plugin list --marketplace jumpyspec --json
+```
+
+For a local-path marketplace, switch the source checkout to the desired
+revision, then install from that marketplace again. If Codex still loads an
+older cached copy, remove the installed plugin and add it again. Start a new
+session, check the installed version and source, and verify skill invocation
+in the target project. See the [Codex plugin commands](https://learn.chatgpt.com/docs/developer-commands?surface=cli).
 
 ## Claude Code
 
@@ -84,16 +99,24 @@ whole directory, including ignored files such as virtual environments, so
 install from a fresh clone rather than a working checkout. Plugins install at
 user scope by default and load in every Claude Code session.
 
-Use `/plugin` to inspect the plugin, or manage it from your shell:
+Use `/plugin` to inspect the plugin. Remove a marketplace installation from
+your shell with `claude plugin uninstall jumpyspec@jumpyspec`.
+
+### Update Claude Code
+
+Use the following commands for a marketplace install.
 
 ```sh
+claude plugin marketplace update jumpyspec
 claude plugin update jumpyspec@jumpyspec
-claude plugin uninstall jumpyspec@jumpyspec
+claude plugin list
 ```
 
-These commands apply to marketplace installs; a `--plugin-dir` trial is
-session-scoped. Reload plugins or start a new session after changes.
-See [Claude's installation guide](https://code.claude.com/docs/en/plugins/install).
+Check the version in the scope where you originally installed the plugin.
+For a local marketplace, switch the source checkout to the desired revision
+first. To test local changes with the same manifest version, start a session
+with `--plugin-dir` pointing at the desired checkout. Reload plugins or start
+a new session to apply an update. See [Claude's installation guide](https://code.claude.com/docs/en/plugins/install).
 
 ## Cursor
 
@@ -107,16 +130,22 @@ rsync -a --exclude .git "/absolute/path/to/jumpyspec/" ~/.cursor/plugins/local/j
 
 Restart Cursor and check that JumpySpec appears as a local plugin in the
 plugins panel. The installed folder must contain `plugin.json` and `skills/`
-at its root. To update, copy the new revision again and restart; to remove,
-delete the folder and restart. **Import from Disk** in Customize is an
-alternative where available.
+at its root. **Import from Disk** in Customize is an alternative where
+available.
 
-Cursor ignores local plugin symlinks pointing outside its local plugins
-folder. Enterprise administrators may disable local imports. A marketplace
-installation with the same name takes precedence over the local copy.
-Use Customize to inspect and manage the selected plugin source. Official
-marketplace admission and team marketplace access have their own requirements.
-See [Cursor's plugin documentation](https://cursor.com/docs/plugins).
+The editor only follows local plugin symlinks that resolve inside the local
+plugins folder. Enterprise administrators may disable local imports. If a
+marketplace copy also appears in Customize, keep one source active while
+verifying an update. See the [editor's local plugin documentation](https://docs.grok.com/build/agents-window/plugins#test-plugins-locally).
+
+### Update Cursor
+
+Prepare a fresh checkout of the desired revision. Set aside the installed
+`jumpyspec` directory outside the local plugins folder, copy the new
+checkout to the original location as above, and restart Cursor. In
+Customize, confirm that the selected source is the local plugin and check
+its version. To remove the local install, remove its folder and restart
+Cursor.
 
 ## Kimi Code
 
@@ -132,9 +161,8 @@ For a local checkout:
 /plugins install /absolute/path/to/jumpyspec
 ```
 
-Use `/plugins` to inspect, update when available, disable, or remove the
-installed plugin. Reload or start a new session as directed by the host.
-Plugin skills use qualified names; for the story documentation skill:
+Use `/plugins` to inspect, disable, or remove the installed plugin.
+Use the qualified name to invoke the story documentation skill.
 
 ```text
 /skill:jumpyspec:project-story-docs
@@ -142,6 +170,17 @@ Plugin skills use qualified names; for the story documentation skill:
 
 Use the current client rather than assuming the legacy Python-based client
 implements this plugin format. See [Kimi's plugin documentation](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/plugins).
+
+### Update Kimi Code
+
+In `/plugins`, select JumpySpec in **Installed** and press **Enter** to
+apply an offered update. For a local install, switch the source checkout to
+the desired revision and run `/plugins install /absolute/path/to/jumpyspec`
+again. For a direct GitHub install, use `/plugins install` with the
+repository URL for the latest release or the new tag URL for a pinned
+install. Run `/reload` or `/new` to activate the change. Use
+`/plugins info jumpyspec` to check the installed plugin and confirm that the
+qualified skill loads.
 
 ## Antigravity
 
@@ -158,11 +197,17 @@ agy plugin install "/absolute/path/to/jumpyspec"
 ```
 
 Inspect it with `agy plugin list --json`. Use the App/TUI plugin manager
-for the management actions it offers; the CLI also supports
+for the management actions it offers. The CLI also supports
 `agy plugin disable jumpyspec` and `agy plugin uninstall jumpyspec`.
-Antigravity has no separate update command: installing again from the same
-source replaces the existing installation. Verify the selected source and
-version afterwards and start a new session where required. See [Antigravity's plugin guide](https://antigravity.google/docs/plugins).
+
+### Update Antigravity
+
+Run `agy plugin install` again with the original GitHub URL or the local
+checkout at the desired revision. Use `agy plugin list --json` to confirm
+that `jumpyspec` is enabled and check its version and path. In a new
+session, verify that the helper runs from that plugin directory. Check for
+same-named skills installed separately if the session selects another copy.
+See [Antigravity's plugin guide](https://antigravity.google/docs/cli/plugins/).
 
 ## Grok Build
 
@@ -188,14 +233,18 @@ The list shows an installation name derived from the source, such as
 `jumpyspec-<hash>`; management commands use the plugin name `jumpyspec`:
 
 ```sh
-grok plugin update jumpyspec
 grok plugin disable jumpyspec
 grok plugin uninstall jumpyspec
 ```
 
-A local-path install links the checkout instead of copying it: edits in the
-checkout are live, `update` reports the plugin as already live, and the
-checkout must stay in place while the plugin is installed.
+### Update Grok Build
+
+For a GitHub install, run `grok plugin update jumpyspec` and inspect the
+result with `grok plugin details jumpyspec`. For a local-path install,
+switch the linked checkout to the desired revision in place. Start a new
+session and check that the updated skill is available. The linked checkout
+must stay in place while the local plugin is installed. See the
+[Grok Build Terminal UI plugin guide](https://docs.grok.com/build/features/skills-plugins-marketplaces).
 
 ## Kiro IDE
 
@@ -204,18 +253,18 @@ the Kiro icon in the left activity bar to find **Agent Steering & Skills**.
 
 ### Import from GitHub
 
-1. In **Agent Steering & Skills**, click **+**, then **Import a skill** and
-   **Import skill from a repository URL**.
+1. In **Agent Steering & Skills**, click **+**, choose **Import a skill**,
+   and select **Import skill from a repository URL**. Kiro IDE 1.5.49 also
+   showed workspace and global skill choices in the method picker.
 2. Paste the GitHub URL for the individual skill's folder. For example, use
    this URL for the story documentation skill:
 
    ```text
-   https://github.com/jumpaolo/jumpyspec/tree/main/skills/project-story-docs
+   https://github.com/jumpaolo/jumpyspec/tree/v0.1.1/skills/project-story-docs
    ```
 
-3. Repeat with the URL of each skill you want. Open the individual skill
-   folders from the [JumpySpec skills directory on GitHub](https://github.com/jumpaolo/jumpyspec/tree/main/skills)
-   to copy their URLs.
+3. Repeat with the URL of each skill you want. Use the same release tag for
+   each URL. To install all nine skills at once, use the copy route below.
 
 ### Copy from a local checkout or release
 
@@ -231,6 +280,28 @@ Keep each folder intact so the skill has its helper scripts, references,
 and assets where present. For example, a workspace install should contain
 `.kiro/skills/project-story-docs/SKILL.md`.
 
+To copy all nine skills from `v0.1.1` into a fresh example workspace, start
+in a parent directory where `jumpyspec-release` and `catalogue-demo` are new.
+
+**macOS and Linux**
+
+```sh
+git clone --branch v0.1.1 --depth 1 https://github.com/jumpaolo/jumpyspec.git jumpyspec-release
+mkdir -p catalogue-demo/.kiro/skills
+cp -R jumpyspec-release/skills/. catalogue-demo/.kiro/skills/
+```
+
+**Windows PowerShell**
+
+```powershell
+git clone --branch v0.1.1 --depth 1 https://github.com/jumpaolo/jumpyspec.git jumpyspec-release
+New-Item -ItemType Directory -Path 'catalogue-demo/.kiro/skills' -Force | Out-Null
+Copy-Item -Path 'jumpyspec-release/skills/*' -Destination 'catalogue-demo/.kiro/skills' -Recurse
+```
+
+Open `catalogue-demo` in Kiro. To try the whole workflow, continue with
+[the Kiro route in the first-story walkthrough](first-story.md#kiro-workspace).
+
 ### Verify the installation
 
 Under **Agent Steering & Skills**, look for `project-story-docs`. In a new
@@ -242,10 +313,18 @@ If the slash command is unavailable, ask Kiro to use the
 runs its Python helper, and creates
 `_docs/APP-DEMO/APP-DEMO-001/00_overview.md` in the sample project.
 
-For skills installed by copying folders manually, replace those folders
-with the folders from the new revision to update them. Delete the copied
-folders to remove them. Kiro gives workspace skills precedence over global
-skills with the same name.
+### Update Kiro skills
+
+For skills imported by URL, import the desired revision of each skill into
+the same scope. If Kiro asks you to resolve a name collision, set aside the
+old folder outside the skills directory before importing. For a bulk copy,
+replace the JumpySpec skill folders in that scope with the folders from the
+desired revision. Keep any other workspace or global skills. Record the tag
+or commit you copied.
+
+Open a new chat and verify which helper path Kiro uses. Workspace skills
+take precedence over global skills with the same name. To remove the
+installation, remove the JumpySpec skill folders from the scope you used.
 See [Kiro's Agent Skills documentation](https://kiro.dev/docs/skills/).
 
 ## Using the skills in your project
@@ -324,13 +403,21 @@ Host trials on macOS 26 arm64, installing from a local clone (November 2026):
 | Kimi Code CLI 2.8.0 | Passed | Not run | Not tried | Pending |
 
 Claude Code was also installed from the GitHub repository through a Git
-marketplace, receiving tracked files only. Host trials on Linux and Windows
-and installation from GitHub in the other agents are still pending. No
-official public marketplace listing is claimed.
+marketplace. On macOS, Antigravity CLI 1.5.25 was checked with the GitHub
+installation of `v0.1.1` and generated a story and planning in German. Host
+trials on Linux and Windows are still pending.
+
+In December 2026, the Git marketplace update commands reported JumpySpec
+`0.1.1` installed and enabled in Codex and Claude Code. This check covered
+the installed version. Skill invocation in a new session after that update
+remains to be verified.
 
 Kiro IDE 1.6.32 listed the copied skills under **Workspace** on macOS 26.6.2
 arm64 (December 2026). In that workspace, invoking `project-story-docs`
 ran the Python helper and created the five expected files for
-`APP-DEMO-001`. Importing from GitHub, global discovery, updating and removing
-the copied skills, and Kiro IDE trials on Linux and Windows remain to be
-verified.
+`APP-DEMO-001`. A tester using Kiro IDE 1.5.49 reported importing all nine
+skills from GitHub at `v0.1.0`. A separate trial on macOS with the workspace
+skills from `4df1155` verified the first task handoff and confirmed that a
+fresh Kiro chat identified the remaining task from the documents. Global
+discovery, updating and removing the copied skills, and Kiro IDE trials on
+Linux and Windows remain to be verified.
