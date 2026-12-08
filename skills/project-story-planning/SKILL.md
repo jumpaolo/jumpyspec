@@ -21,7 +21,7 @@ project_root="<absolute-target-project-root>"
 python3 "$skill_dir/scripts/update_planning.py" APP-DEMO --project-root "$project_root" --language en
 ~~~
 
-For nested documentation roots, pass an absolute `--docs-root` containing project directories. `--author` applies to creation. The script reads active and archived stories, preserves existing descriptions/dependencies and surrounding text, reports orphan rows, and adds missing state legends without duplicating markers.
+For nested documentation roots, pass an absolute `--docs-root` containing project directories. `--author` applies to creation and defaults to `JumpySpec` for both registries and execution plans. Use an explicitly provided attribution or a known public agent name. Never infer the author from Git configuration or use a personal email address. The script reads active and archived stories, preserves existing descriptions/dependencies and surrounding text, reports orphan rows, and adds missing state legends without duplicating markers.
 
 New scaffolds use semantic IDs independent of translated labels. Read the [document contract](references/document-contract.md) before changing structural headings, fields, or tables. Preserve IDs and schema metadata. A document whose header does not declare `document-schema: jumpyspec.document/v1` is not managed: the scripts neither read nor change it.
 

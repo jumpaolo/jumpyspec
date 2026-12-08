@@ -134,6 +134,6 @@ New rows go at the end of the register table before subsequent notes/sections/ta
 
 Invoke the skill-local `scripts/scaffold_tech_debt.py` directly using its absolute installed path and the target `--project-root`; do not ask the PO to run a routine command.
 
-Arguments: project code; `--add` (requires area/description); `--evergreen` (requires add); area; description; severity key (`high`/`medium`/`low`, default `medium`); title (defaults to description); linked story (defaults to `-`); author (defaults to Claude); project root, or `--docs-root` for a nested layout (the directory containing the project folder); `--language` (ISO 639-1 code of the text, default: the project's language, else `en`); explicit `--force` replacement only.
+Arguments: project code; `--add` (requires area/description); `--evergreen` (requires add); area; description; severity key (`high`/`medium`/`low`, default `medium`); title (defaults to description); linked story (defaults to `-`); author (defaults to JumpySpec); project root, or `--docs-root` for a nested layout (the directory containing the project folder); `--language` (ISO 639-1 code of the text, default: the project's language, else `en`); explicit `--force` replacement only.
 
 Write descriptions in the language recorded in `language:`. Preserve user-supplied descriptions, paths, and domain terminology verbatim.

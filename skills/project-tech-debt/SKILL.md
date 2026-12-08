@@ -20,7 +20,7 @@ python3 "$skill_dir/scripts/scaffold_tech_debt.py" APP-DEMO --project-root "$pro
 python3 "$skill_dir/scripts/scaffold_tech_debt.py" APP-DEMO --project-root "$project_root" --language en --add --area "src/example.py" --description "Duplicated validation in example handlers" --severity medium
 ~~~
 
-For nested layouts such as `_docs/<area>/<project-code>/` pass an absolute `--docs-root` pointing to the directory containing the project. Use `--add --evergreen` for an explicitly requested always-open item. Optional title, linked story, and author are supplied with `--title`, `--story`, and `--author`.
+For nested layouts such as `_docs/<area>/<project-code>/` pass an absolute `--docs-root` pointing to the directory containing the project. Use `--add --evergreen` for an explicitly requested always-open item. Optional title and linked story use `--title` and `--story`. Set `--author` to an explicitly provided attribution or a known public agent name. It defaults to `JumpySpec`. Never infer the author from Git configuration or use a personal email address.
 
 The scaffold validates the project code, creates a missing registry, allocates the next ID from active details, every registry row, and archived details, then creates a detail and inserts its row inside the register table before trailing notes/sections. It preserves existing rows and archives.
 

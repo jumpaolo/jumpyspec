@@ -49,8 +49,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--docs-root", help="Directory containing project docs folders, including nested layouts.")
     parser.add_argument(
         "--author",
-        default="Claude",
-        help="Author value to write in file headers. Default: Claude.",
+        default="JumpySpec",
+        help="Author written in new document headers. Default: JumpySpec.",
     )
     parser.add_argument(
         "--add",

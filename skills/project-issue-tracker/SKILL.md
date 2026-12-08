@@ -22,7 +22,7 @@ python3 "$skill_dir/scripts/scaffold_issues.py" APP-DEMO --project-root "$projec
 python3 "$skill_dir/scripts/scaffold_issues.py" APP-DEMO --project-root "$project_root" --language en --add --title "Example filter does not refresh the list" --area "Frontend" --origin "Synthetic scenario" --story APP-DEMO-001 --task F01T01
 ~~~
 
-Use the configured Python >=3.12 interpreter. The scaffold creates missing registry structures, allocates max(existing issue IDs) + 1 across registry, active files, and archived details, then adds a detail/row without overwriting existing details or archives. For nested layouts pass an absolute `--docs-root` pointing to the directory containing the project.
+Use the configured Python >=3.12 interpreter. The scaffold creates missing registry structures, allocates max(existing issue IDs) + 1 across registry, active files, and archived details, then adds a detail/row without overwriting existing details or archives. For nested layouts pass an absolute `--docs-root` pointing to the directory containing the project. Set `--author` to an explicitly provided attribution or a known public agent name. It defaults to `JumpySpec`. Never infer the author from Git configuration or use a personal email address.
 
 New scaffolds use semantic IDs independent of translated labels. Read the [document contract](references/document-contract.md) before changing structural headings, fields, or tables. Preserve IDs and schema metadata. A document whose header does not declare `document-schema: jumpyspec.document/v1` is not managed: the scripts neither read nor change it.
 
