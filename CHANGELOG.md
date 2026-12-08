@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file.
 
 The format follows Keep a Changelog and the project uses Semantic Versioning.
 
+## [0.1.3] - 2026-12-08
+
+### Added
+
+- OpenCode 2.x setup instructions cover installing JumpySpec skills from a configured path or a copied workspace folder, updating them, and verifying that OpenCode runs the story documentation helper.
+
 ## [0.1.2] - 2026-12-08
 
 ### Changed
