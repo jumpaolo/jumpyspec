@@ -15,13 +15,15 @@ You do not have to install the plugin permanently to try JumpySpec.
 | Route | What you need | What it shows |
 | --- | --- | --- |
 | [Session-only plugin](#session-only-plugin) | Claude Code and a Git clone | The full experience, without a persistent installation |
+| [Kiro workspace](#kiro-workspace) | Kiro IDE and a Git clone | Skill discovery and the workflow in a sample workspace |
 | [Agent without the plugin](#agent-without-the-plugin) | Any agent that can read files and run commands, and a Git clone | The skills' workflow, without the host's plugin manager |
 | [Helpers only](#run-the-helpers-yourself) | Python 3.12+ and a Git clone | The documents and state changes the skills manage, without an agent |
 | [Installed plugin](../README.md#install-the-plugin) | A supported agent | Normal use |
 
-Every route needs Python 3.12 or newer; see the
-[prerequisites](installation.md#prerequisites). Get the repository and
-create the sample project as separate folders:
+Every route needs Python 3.12 or newer. See the
+[prerequisites](installation.md#prerequisites). For Kiro, follow the
+[workspace setup](#kiro-workspace). For the other routes, get the repository
+and create the sample project as separate folders:
 
 ```sh
 git clone https://github.com/jumpaolo/jumpyspec.git
@@ -43,6 +45,16 @@ claude --plugin-dir "/absolute/path/to/jumpyspec"
 Nothing stays installed after the session. Use the same command again
 for the second session below.
 
+### Kiro workspace
+
+Follow the [release copy example](installation.md#copy-from-a-local-checkout-or-release)
+to put all nine skills in `catalogue-demo/.kiro/skills/`. Open `catalogue-demo`
+in Kiro IDE and look for `project-story-docs`, `project-story-planning`, and
+`project-story-delivery` under **Workspace** in **Agent Steering & Skills**.
+In a new chat with Kiro's default agent, use the Session 1 prompt below. You
+can select `/project-story-docs` from the slash command list and paste the
+prompt with it. When you reach Session 2, open a new chat in the same folder.
+
 ### Agent without the plugin
 
 Open your agent in `catalogue-demo` and add this line at the start of each
@@ -63,14 +75,19 @@ Ask the agent:
 ```text
 Use JumpySpec's project-story-docs skill for APP-DEMO-001 in this repository.
 Use English for the generated documents.
-The goal is to add case-insensitive text search to a sample product catalogue.
-Plan two tasks: implement the search function, then add tests for empty and mixed-case queries.
+Create a small Python catalogue search. Implement search_titles(titles, query) in search.py.
+Match substrings in product titles without regard to case. Strip leading and trailing spaces from the query.
+Return matching original titles in input order. Return an empty list for a blank query or no matches.
+Use the Python standard library. No database or UI is needed.
+Plan two tasks. F01T01 implements the function. F01T02 adds unittest coverage for blank and mixed-case queries.
 Register the story with project-story-planning when the documents are ready.
-Read the project instructions and ask me for any missing requirements.
+Read the project instructions. Stop after creating and registering the story.
 ```
 
-The agent can ask questions before writing the analysis; answer them.
-The skills tell it not to invent requirements.
+If the agent needs more detail, use this sample. For titles `Coffee Mug`,
+`Tea Cup`, and `Travel Mug`, the query ` mUG ` returns `Coffee Mug` and
+`Travel Mug` in that order. A blank query returns an empty list. The story
+documentation and test data can be written in the sample project.
 
 Then check the project:
 

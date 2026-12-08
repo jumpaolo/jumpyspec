@@ -99,9 +99,9 @@ See [Grok Build setup and management](docs/installation.md#grok-build).
 
 ### OpenCode
 
-OpenCode picks up skill folders directly. Clone the repository, then add its
-`skills` folder to `opencode.json` in the target project or in your global
-configuration:
+OpenCode 2.x loads skill folders directly. Clone the repository, then add
+its `skills` folder to the `skills` array in `opencode.json` in the target
+project or in your global configuration:
 
 ```jsonc
 {
@@ -110,8 +110,8 @@ configuration:
 }
 ```
 
-OpenCode reloads configuration when it changes. See
-[OpenCode setup and limitations](docs/installation.md#opencode).
+See [OpenCode setup and updates](docs/installation.md#opencode) for the
+copy-based installation and a first-use check.
 
 ### Kiro IDE
 
