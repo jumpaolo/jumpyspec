@@ -1,7 +1,9 @@
 # Installation and local use
 
-JumpySpec is a native plugin containing nine reusable skills. The plugin name
-and repository marketplace name are both `jumpyspec`.
+JumpySpec contains nine reusable skills. It ships native plugin manifests for
+the hosts that support them; OpenCode and Kiro IDE work from the skill folders
+themselves. The plugin name and repository marketplace name are both
+`jumpyspec`.
 
 This is a preview guide. Use a revision containing `plugin.json`, `skills/`,
 and the provider manifests/catalogs. An older bootstrap branch cannot be
@@ -246,6 +248,40 @@ session and check that the updated skill is available. The linked checkout
 must stay in place while the local plugin is installed. See the
 [Grok Build Terminal UI plugin guide](https://docs.grok.com/build/features/skills-plugins-marketplaces).
 
+## OpenCode
+
+OpenCode 2.x loads skill folders directly. Clone the repository and add the
+absolute path to its `skills` folder to your configuration's `skills` array:
+
+```jsonc
+{
+  "$schema": "https://opencode.ai/config.json",
+  "skills": ["/absolute/path/to/jumpyspec/skills"]
+}
+```
+
+Use `opencode.json` in the target project or `~/.config/opencode/opencode.json`
+for all projects. Keep any existing entries in the array. OpenCode 1.x uses
+`skills.paths` for additional directories. See the [OpenCode migration guide](https://opencode.ai/docs/migrate-v1/#skills).
+
+Alternatively, copy the folders from JumpySpec's `skills/` directory into
+`.opencode/skills/` in the target project or `~/.config/opencode/skills/` for
+all projects. Keep each folder intact.
+
+In a sample project, mention `@project-story-docs` and ask OpenCode to
+scaffold a story. Check that it runs the Python helper from the expected
+JumpySpec skill folder and creates the story documents under `_docs/`.
+See [OpenCode's skills documentation](https://opencode.ai/docs/skills/) for
+skill discovery and precedence.
+
+### Update OpenCode skills
+
+Point the `skills` entry at the new checkout or replace the copied JumpySpec
+folders. OpenCode reloads when a file it uses for configuration changes.
+After updating, open a fresh session and repeat the first-use check. If
+OpenCode still selects the old skill, restart it and check the helper path.
+To remove JumpySpec, delete its entry or copied folders from the scope you used.
+
 ## Kiro IDE
 
 Use a supported version of Kiro IDE. Open your target project, then click
@@ -329,8 +365,8 @@ See [Kiro's Agent Skills documentation](https://kiro.dev/docs/skills/).
 
 ## Using the skills in your project
 
-Open your target project, then select the installed plugin's skill in the
-host's picker or use its qualified invocation. Names exposed by a host may
+Open your target project, then select the installed skill in the host's
+picker or use its qualified invocation. Names exposed by a host may
 include a plugin namespace; the canonical skill names remain `project-*`.
 Use the [first-use prompt](../README.md#first-use) to create a story.
 For a complete create-and-resume example, including trials without a
@@ -338,7 +374,7 @@ persistent installation, see [Your first story](first-story.md).
 
 Review generated documents in your project's `_docs/` directory. Scripts
 belong to the installed skill; `--project-root` or `--docs-root` identifies
-where project documents are written. Do not use the plugin directory as
+where project documents are written. Do not use the skill directory as
 the destination for your project's documentation.
 
 Scaffold templates are in English; each document records the language of
@@ -374,7 +410,7 @@ and review all generated files. Runtime skill resources stay inside each skill.
 | Symptom | What to check |
 | --- | --- |
 | Plugin cannot be found | Confirm repository access, selected revision, manifest files, and marketplace name. For Codex/Claude, the full ID is `jumpyspec@jumpyspec`. |
-| Installed, but the skill is missing | Check enablement, host plugin support, organization policies, source, and whether a new session/reload is needed. |
+| Installed, but the skill is missing | Check enablement, host plugin or skills support, organization policies, source, and whether a new session/reload is needed. |
 | Another copy of a skill is selected | Global skill folders with the same skill names (for example `~/.agents/skills` or a host's own skills folder) can take precedence over plugin skills. Use the host's qualified plugin name where available, check which script path the agent runs, and do not automatically replace an existing installation. |
 | A helper script cannot run | Check the interpreter visible to the agent, Python version, shell permissions, and the quoted script/project paths. |
 | Generated documents are in the wrong folder | Check the target project root; keep it separate from the installed skill directory. |
@@ -391,7 +427,8 @@ Automated checks run on every change merged into `develop`: the test suite
 and plugin consistency checks on Ubuntu and native Windows with Python 3.12
 and 3.14. macOS is checked locally (arm64, Python 3.12 and 3.14).
 
-Host trials on macOS 26 arm64, installing from a local clone (November 2026):
+Host trials, installing from a local clone (macOS 26 arm64 in November 2026,
+unless noted):
 
 | Agent | Install | Skill runs its helper script | Update | Remove |
 | --- | --- | --- | --- | --- |
@@ -401,11 +438,20 @@ Host trials on macOS 26 arm64, installing from a local clone (November 2026):
 | Grok Build 1.0.70 | Passed | Passed | Local install is live | Passed |
 | Cursor 3.32.4 | Passed | Passed | By copying again | Passed |
 | Kimi Code CLI 2.8.0 | Passed | Not run | Not tried | Pending |
+| OpenCode 2.4.5 (Linux) | Passed | Passed | Project config reload | Passed |
+
+The OpenCode contributor tested both a project `skills` entry and a project
+`.opencode/skills` copy from a local checkout on Linux x86_64 in December
+2026 (Python 3.14.4). OpenCode discovered all nine skills and ran the story
+documentation helper, which created the expected files for `APP-DEMO-001`.
+The reported reload covers the project configuration. Reload after replacing
+copied folders, global configuration, and Windows and macOS trials remain to
+be verified.
 
 Claude Code was also installed from the GitHub repository through a Git
 marketplace. On macOS, Antigravity CLI 1.5.25 was checked with the GitHub
-installation of `v0.1.1` and generated a story and planning in German. Host
-trials on Linux and Windows are still pending.
+installation of `v0.1.1` and generated a story and planning in German.
+Plugin-manager host trials on Linux and Windows are still pending.
 
 In December 2026, the Git marketplace update commands reported JumpySpec
 `0.1.1` installed and enabled in Codex and Claude Code. This check covered
