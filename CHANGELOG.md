@@ -4,6 +4,17 @@ All notable changes to this project are documented in this file.
 
 The format follows Keep a Changelog and the project uses Semantic Versioning.
 
+## [0.1.2] - 2026-12-08
+
+### Changed
+
+- The installation guide explains how to update JumpySpec in each supported host. The Kiro walkthrough includes a version-pinned workspace setup and a complete first-story example.
+
+### Fixed
+
+- New documents use `JumpySpec` as the default author. Explicit author values and existing author metadata are preserved.
+- Task delivery updates resolved questions and records confirmed decisions before task completion so later sessions can resume from the story documents.
+
 ## [0.1.1] - 2026-12-04
 
 ### Added
