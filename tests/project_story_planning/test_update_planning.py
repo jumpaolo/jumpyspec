@@ -86,8 +86,15 @@ class UpdatePlanningTest(unittest.TestCase):
             )
             for code in ("PRJ-DV-002", "PRJ-DV-003"):
                 self.assertIn(f"| [ ] | {code} | Descrizione dal documento. | - |", planning)
-            self.assertIn(f"{mixed}: task F01T02: invalid Depends On items: 'after review', 'PRJ-DV-007.F1'", result.stderr)
-            self.assertIn(f"{prose}: task F01T01: invalid Depends On items: 'Wait for PRJ-DV-009.F03T01'", result.stderr)
+            # The CLI resolves the project root, which can expand a short path on Windows.
+            self.assertIn(
+                f"{mixed.resolve()}: task F01T02: invalid Depends On items: 'after review', 'PRJ-DV-007.F1'",
+                result.stderr,
+            )
+            self.assertIn(
+                f"{prose.resolve()}: task F01T01: invalid Depends On items: 'Wait for PRJ-DV-009.F03T01'",
+                result.stderr,
+            )
             self.assertEqual(result.stderr.count("invalid Depends On items"), 2)
             self.assertEqual(mixed.read_bytes(), original_mixed)
             self.assertEqual(prose.read_bytes(), original_prose)
