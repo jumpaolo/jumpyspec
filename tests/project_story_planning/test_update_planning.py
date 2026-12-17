@@ -34,25 +34,81 @@ class UpdatePlanningTest(unittest.TestCase):
             text=True,
         )
 
-    def create_story(self, parent: Path, code: str, *statuses: str) -> Path:
+    def create_story(
+        self, parent: Path, code: str, *statuses: str, dependencies: tuple[str, ...] = (),
+    ) -> Path:
         story_dir = parent / code
         story_dir.mkdir(parents=True)
         (story_dir / "00_overview.md").write_text(
             V1 + "# Storia\n\n<!-- jumpyspec:section story.objective -->\n## Obiettivo\nDescrizione dal documento.\n",
             encoding="utf-8",
         )
+        dependency_cells = dependencies or ("PRJ-DV-009",) * len(statuses)
         (story_dir / "02_tasklist.md").write_text(
             V1 + "<!-- jumpyspec:section story.phase.F01 -->\n## Fase 01 (F01) - Lavoro\n\n"
             "<!-- jumpyspec:table story.tasks.F01 state,task,description,dependencies,commits -->\n"
             "| Status | Task | Description | Depends On | Commit |\n"
             "| --- | --- | --- | --- | --- |\n"
             + "".join(
-                f"| {status} | F01T{index:02d} | Task | PRJ-DV-009 | - |\n"
-                for index, status in enumerate(statuses, 1)
+                f"| {status} | F01T{index:02d} | Task | {dependency} | - |\n"
+                for index, (status, dependency) in enumerate(zip(statuses, dependency_cells, strict=True), 1)
             ),
             encoding="utf-8",
         )
         return story_dir
+
+    def test_new_planning_rows_keep_whole_external_references_and_warn_about_invalid_items(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            docs = root / "_docs/PRJ-DV"
+            mixed = self.create_story(
+                docs, "PRJ-DV-001", "[ ]", "[ ]",
+                dependencies=(
+                    "[PRJ-DV-009.F03T01, PRJ-DV-009.F04, F02T03, F02]",
+                    "PRJ-DV-009.F03T01, after review, PRJ-DV-0042, PRJ-DV-009, PRJ-DV-007.F1",
+                ),
+            ) / "02_tasklist.md"
+            prose = self.create_story(
+                docs, "PRJ-DV-002", "[ ]", dependencies=("Wait for PRJ-DV-009.F03T01",),
+            ) / "02_tasklist.md"
+            self.create_story(docs, "PRJ-DV-003", "[ ]", dependencies=("F04, F01T01",))
+            original_mixed = mixed.read_bytes()
+            original_prose = prose.read_bytes()
+
+            result = self.run_script(root)
+
+            self.assertEqual(result.returncode, 0, result.stderr)
+            planning = (docs / "planning.md").read_text(encoding="utf-8")
+            self.assertIn(
+                "| [ ] | PRJ-DV-001 | Descrizione dal documento. | "
+                "PRJ-DV-009.F03T01, PRJ-DV-009.F04, PRJ-DV-0042, PRJ-DV-009 |",
+                planning,
+            )
+            for code in ("PRJ-DV-002", "PRJ-DV-003"):
+                self.assertIn(f"| [ ] | {code} | Descrizione dal documento. | - |", planning)
+            self.assertIn(f"{mixed}: task F01T02: invalid Depends On items: 'after review', 'PRJ-DV-007.F1'", result.stderr)
+            self.assertIn(f"{prose}: task F01T01: invalid Depends On items: 'Wait for PRJ-DV-009.F03T01'", result.stderr)
+            self.assertEqual(result.stderr.count("invalid Depends On items"), 2)
+            self.assertEqual(mixed.read_bytes(), original_mixed)
+            self.assertEqual(prose.read_bytes(), original_prose)
+
+    def test_existing_planning_row_keeps_historical_dependency_text_during_status_update(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            docs = root / "_docs/PRJ-DV"
+            story = self.create_story(docs, "PRJ-DV-001", "[~]", dependencies=("PRJ-DV-009, after review",))
+            tasklist = story / "02_tasklist.md"
+            original_tasklist = tasklist.read_bytes()
+            planning = docs / "planning.md"
+            row = "| [ ] | PRJ-DV-001 | Manuale | PRJ-DV-008 / pending sign-off |"
+            planning.write_text(HEADER + row + "\n", encoding="utf-8")
+
+            result = self.run_script(root)
+
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn(row.replace("[ ]", "[~]", 1), planning.read_text(encoding="utf-8"))
+            self.assertNotIn("invalid Depends On items", result.stderr)
+            self.assertEqual(tasklist.read_bytes(), original_tasklist)
 
     def test_move_to_archive_preserves_history_across_repeated_syncs(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
