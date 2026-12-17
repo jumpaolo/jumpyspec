@@ -63,7 +63,28 @@ For `_archive/stories/<story-code>/` the state is always `[a]`, including absent
 - Modify only the planning table and needed legend entries; preserve prefix/suffix and other tables.
 - Duplicate active/archive story codes, duplicate registry IDs, unknown headers, or invalid rows prevent writing.
 
-For a new row, the description is the story title from the overview header (`title`). When the title is missing or still the placeholder, it comes from the first prose line under the section identified by `story.objective`, independently of its visible title. Existing descriptions are preserved. Descriptions stay within 60 characters where possible and at most 80. Synchronization warns, without changing any row, when a new row takes its description from the objective because the title is missing, and when any description is longer than 80 characters. On such a warning, propose a shorter title to the product owner; after their answer, write it as `title` in the overview header and in the planning row. Story-level dependencies come from tasklist Depends On cells. Missing information uses the localized “To be defined.” and `-`.
+For a new row, the description is the story title from the overview header (`title`). When the title is missing or still the placeholder, it comes from the first prose line under the section identified by `story.objective`, independently of its visible title. Existing descriptions are preserved. Descriptions stay within 60 characters where possible and at most 80. Synchronization warns, without changing any row, when a new row takes its description from the objective because the title is missing, and when any description is longer than 80 characters. On such a warning, propose a shorter title to the product owner; after their answer, write it as `title` in the overview header and in the planning row. Missing descriptions use the localized “To be defined.”
+
+## Writing dependencies
+
+New planning rows use `-` or a comma-and-space list of distinct story,
+story-task, or story-phase references. For example,
+`APP-DEMO-002, APP-DEMO-002.F03T01, APP-DEMO-0042.F04` is a valid planning
+cell. Local task and phase codes belong in the tasklist. `F02T03` and
+`APP-DEMO-002 after review` are outside the format for a new planning cell.
+Put the explanation in the story notes.
+
+Use the tasklist's `Depends On` cells as the source for dependencies in a
+new planning row. Keep the task or phase suffix, omit local references, and
+include each distinct reference once. Use `-` when no references remain.
+See the [dependency contract](document-contract.md#story-and-task-dependencies).
+
+When a tasklist cell mixes references and prose, use the valid external
+references that occupy whole comma-separated items. For example,
+`APP-DEMO-002.F03T01, after review` contributes `APP-DEMO-002.F03T01`.
+Report the malformed item with the tasklist path and task code and preserve
+the source cell. Existing planning rows keep their dependency text during
+status synchronization.
 
 ## Existing execution plans
 

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from collections.abc import Collection
 import json
 from dataclasses import dataclass
 from datetime import datetime
@@ -19,6 +20,8 @@ PROJECT_CODE_RE = re.compile(r"^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*$")
 # TD-NNNN and ISS-NNNN are debt and issue codes, never story codes.
 STORY_CODE_PATTERN = r"(?!(?:TD|ISS)-[0-9]{4}(?![\w-]))[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-[0-9]{3,4}"
 STORY_DIR_RE = re.compile(rf"^{STORY_CODE_PATTERN}$")
+LOCAL_DEPENDENCY_RE = re.compile(r"F[0-9]{2}(?:T[0-9]{2})?")
+EXTERNAL_DEPENDENCY_RE = re.compile(rf"{STORY_CODE_PATTERN}(?:\.{LOCAL_DEPENDENCY_RE.pattern})?")
 STORY_STATE_RE = "(?:" + "|".join(re.escape(state) for state in contract()["enums"]["story.state"]) + ")"
 STORY_ROW_RE = re.compile(
     rf"^\|[ \t]*(?P<status>{STORY_STATE_RE})[ \t]*\|[ \t]*(?P<story>{STORY_CODE_PATTERN})[ \t]*\|"
@@ -157,22 +160,39 @@ def extract_short_description(story_dir: Path) -> tuple[str, str]:
     return message("undefined"), "undefined"
 
 
-def extract_depends_on(story_dir: Path) -> str:
+def extract_depends_on(story_dir: Path, *, warn_invalid: bool = True) -> str:
     tasklist_path = story_dir / "02_tasklist.md"
     if not tasklist_path.exists():
         return "-"
     found = tasks(tasklist_path.read_text(encoding="utf-8"))
 
-    dependencies: list[str] = []
+    dependencies: dict[str, None] = {}
     for task in found:
-        for dependency in re.findall(STORY_CODE_PATTERN, task["dependencies"]):
-            if dependency not in dependencies:
-                dependencies.append(dependency)
+        value = task["dependencies"]
+        if value == "-":
+            continue
+        if value.startswith("[") and value.endswith("]"):
+            value = value[1:-1]
+        invalid = []
+        for item in value.split(","):
+            reference = item.strip()
+            if EXTERNAL_DEPENDENCY_RE.fullmatch(reference):
+                dependencies[reference] = None
+            elif warn_invalid and not LOCAL_DEPENDENCY_RE.fullmatch(reference):
+                invalid.append(repr(reference))
+        if invalid:
+            print(
+                f"warning: {tasklist_path}: task {task['code']}: "
+                f"invalid Depends On items: {', '.join(invalid)}",
+                file=sys.stderr,
+            )
 
     return ", ".join(dependencies) if dependencies else "-"
 
 
-def collect_project_stories(project_docs_dir: Path) -> list[PlanningStory]:
+def collect_project_stories(
+    project_docs_dir: Path, existing_story_codes: Collection[str] = (),
+) -> list[PlanningStory]:
     stories: dict[str, PlanningStory] = {}
     locations = (
         (project_docs_dir, False),
@@ -192,7 +212,7 @@ def collect_project_stories(project_docs_dir: Path) -> list[PlanningStory]:
                     status="[a]" if archived else aggregate_story_status(story_dir),
                     story=story_dir.name,
                     short_description=short_description,
-                    depends_on=extract_depends_on(story_dir),
+                    depends_on=extract_depends_on(story_dir, warn_invalid=story_dir.name not in existing_story_codes),
                     source=source,
                 )
             except ValueError as error:
@@ -296,12 +316,12 @@ def render_project_planning(project_docs_dir: Path, author: str, language: str |
         except ValueError as error:
             raise ValueError(f"{error}; planning left unchanged") from None
     language = select_language(language, texts, project_docs_dir)
-    collected = collect_project_stories(project_docs_dir)
     suffix = ""
 
-    if planning_path.exists():
-        prefix, table, suffix = split_existing_planning(planning_path.read_text(encoding="utf-8"))
+    if texts:
+        prefix, table, suffix = split_existing_planning(texts[0])
         existing_rows = parse_existing_story_rows(table)
+        collected = collect_project_stories(project_docs_dir, existing_rows)
         rows = existing_rows.copy()
         added: list[PlanningStory] = []
         collected_codes = {story.story for story in collected}
@@ -340,6 +360,7 @@ def render_project_planning(project_docs_dir: Path, author: str, language: str |
                 rows[story.story] = existing[:start] + status + existing[end:]
         body = add_planning_statuses_to_legend(prefix) + "".join(table.splitlines(keepends=True)[:2])
     else:
+        collected = collect_project_stories(project_docs_dir)
         rows = {story.story: build_story_row(story) for story in collected}
         added = collected
         body = build_planning_header(author, language)

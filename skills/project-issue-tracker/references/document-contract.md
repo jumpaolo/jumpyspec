@@ -283,6 +283,35 @@ Entries with a code outside the contract prefixes (for example an earlier
 `CA01`) are not identified entries: they stay as text. An invalid explicit marker must never be
 reinterpreted through a coincidentally matching visible label.
 
+## Story and task dependencies
+
+For new `dependencies` cells in `story.register` and `story.tasks.Fxx`,
+write `-` for no dependencies or a list of distinct references separated by
+a comma and a space. The order is unrestricted. Put explanations in the task
+description or story notes.
+
+Both tables accept `STORY`, `STORY.TASK`, and `STORY.PHASE`. A story code
+consists of a project code, a hyphen, and three or four digits, such as
+`APP-DEMO-002` or `APP-DEMO-0042`. A task code in a dependency reference
+has the form `FxxTyy`, and a phase code has the form `Fxx`. Each pair of
+placeholders represents two digits.
+
+Tasklists also accept local task and phase references such as `F02T03` and
+`F02`. A tasklist may wrap the entire list in square brackets. For example,
+`[APP-DEMO-002.F03T01, APP-DEMO-0042.F04, F02T03]` in a tasklist corresponds
+to `APP-DEMO-002.F03T01, APP-DEMO-0042.F04` in a new planning row. If there are
+only local references, the planning cell is `-`.
+
+These are authoring rules for v1. Existing cell text, including historical
+notes and separators, remains readable and is preserved during status
+updates. Dependency text can be outside the authoring format in a
+structurally valid table.
+
+When a tasklist supplies dependencies for a new planning row, read each
+comma-separated item as a whole reference and allow surrounding whitespace.
+Report malformed items with the tasklist path and task code while using any
+valid external references from the same cell. Preserve the source cell.
+
 ## Compatibility and language
 
 Tools read structure only from documents that declare
