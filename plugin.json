@@ -14,7 +14,18 @@
     "com.openai": {
       "interface": {
         "displayName": "JumpySpec",
-        "shortDescription": "Project documentation, planning, and delivery skills."
+        "shortDescription": "Pick up where you left off",
+        "longDescription": "Start a new chat and ask, “Where were we?” JumpySpec helps you see what’s done, why you made key decisions, and what to tackle next.\n\nPlan a video shoot, track what you’ve already tried during a repair, or take an app from idea to launch. Break your project into steps and adjust the plan as you go.\n\nJumpySpec keeps your plans, decisions, and progress in Markdown files in your project folder, so you can pick up where you left off, on your own or with a team.",
+        "category": "Productivity",
+        "defaultPrompt": [
+          "Use JumpySpec to create a story for a short video from idea to final edit. First ask for the project code, language and brief.",
+          "Use JumpySpec to create a story for a to-do app with due dates. First ask for the project code, language and brief. No coding.",
+          "Use JumpySpec to pick up where I left off. What’s done, what’s blocked, and what should I tackle next?"
+        ],
+        "logo": "./assets/jumpyspec.svg",
+        "composerIcon": "./assets/jumpyspec.svg",
+        "supportURL": "https://github.com/jumpaolo/jumpyspec/issues",
+        "privacyPolicyURL": "https://github.com/jumpaolo/jumpyspec/blob/main/PRIVACY.md"
       }
     }
   }

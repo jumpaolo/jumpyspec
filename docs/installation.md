@@ -5,11 +5,10 @@ the hosts that support them; OpenCode and Kiro IDE work from the skill folders
 themselves. The plugin name and repository marketplace name are both
 `jumpyspec`.
 
-This is a preview guide. Use a revision containing `plugin.json`, `skills/`,
-and the provider manifests/catalogs. An older bootstrap branch cannot be
-installed with these instructions. Repository access and public marketplace
-listing are separate: these instructions do not imply that JumpySpec has
-been admitted to an official public marketplace.
+This guide covers installation from GitHub and local checkouts. Use a
+revision containing `plugin.json`, `skills/`, and the provider manifests
+and catalogs. JumpySpec does not require a separate account. See the
+[privacy policy](../PRIVACY.md) for how the plugin uses your workspace.
 
 ## Prerequisites
 
@@ -38,7 +37,8 @@ and jsonschema are development tools, not user runtime requirements.
 
 ## Codex
 
-From your terminal:
+Run these commands in your terminal to register the GitHub repository
+as a marketplace and install the plugin.
 
 ```sh
 codex plugin marketplace add jumpaolo/jumpyspec

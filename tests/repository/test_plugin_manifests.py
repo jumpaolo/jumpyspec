@@ -6,6 +6,7 @@ import sys
 import tempfile
 import tomllib
 import unittest
+import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).parents[2]
 SCRIPT = ROOT / "scripts/sync_plugin_manifests.py"
@@ -24,8 +25,8 @@ class PluginManifestTest(unittest.TestCase):
         self.project.mkdir()
         source = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
         version = tomllib.loads(source)["project"]["version"]
-        fixture = source.replace(f'version = "{version}"', 'version = "1.2.3"', 1)
-        (self.project / "pyproject.toml").write_text(fixture, encoding="utf-8")
+        self.fixture = source.replace(f'version = "{version}"', 'version = "1.2.3"', 1)
+        (self.project / "pyproject.toml").write_text(self.fixture, encoding="utf-8")
         self.output = self.root / "staged plugin with spaces"
 
     def run_cli(self, *args):
@@ -38,6 +39,80 @@ class PluginManifestTest(unittest.TestCase):
     def snapshot(self):
         return {str(p.relative_to(self.output)): (p.read_bytes(), p.stat().st_mtime_ns)
                 for p in self.output.rglob("*") if p.is_file()}
+
+    def write_listing(self, **changes):
+        # Generate the listing from the original values for each case, independent of copy edits.
+        header = "[tool.jumpyspec.openai]"
+        before, _, rest = self.fixture.partition(header)
+        listing = tomllib.loads(self.fixture)["tool"]["jumpyspec"]["openai"]
+        listing.update(changes)
+        lines = [f"{key} = {json.dumps(value, ensure_ascii=False)}" for key, value in listing.items()
+                 if value is not None]
+        _, separator, after = rest.partition("\n[")
+        source = "\n".join([before + header, *lines, ""]) + separator + after
+        (self.project / "pyproject.toml").write_text(source, encoding="utf-8")
+
+    def test_codex_listing_and_shared_svg(self):
+        manifest = json.loads((ROOT / "plugin.json").read_text(encoding="utf-8"))
+        listing = manifest["extensions"]["com.openai"]["interface"]
+        self.assertEqual(listing["displayName"], "JumpySpec")
+        self.assertEqual(listing["shortDescription"], "Pick up where you left off")
+        self.assertEqual(len(listing["longDescription"].split("\n\n")), 3)
+        self.assertEqual(listing["category"], "Productivity")
+        self.assertEqual(len(listing["defaultPrompt"]), 3)
+        self.assertTrue(all(p.startswith("Use JumpySpec ") for p in listing["defaultPrompt"]))
+        self.assertEqual(listing["supportURL"], manifest["repository"] + "/issues")
+        self.assertEqual(listing["privacyPolicyURL"], manifest["repository"] + "/blob/main/PRIVACY.md")
+        self.assertTrue((ROOT / "PRIVACY.md").is_file())
+        self.assertEqual(listing["logo"], listing["composerIcon"])
+        icon = ROOT / listing["logo"]
+        self.assertEqual(icon.resolve().parent, ROOT.resolve() / "assets")
+        self.assertFalse(icon.is_symlink())
+        self.assertLessEqual(icon.stat().st_size, 5 * 1024 * 1024)
+        svg = ET.fromstring(icon.read_text(encoding="utf-8"))
+        self.assertEqual(svg.tag, "{http://www.w3.org/2000/svg}svg")
+        _, _, width, height = map(float, svg.attrib["viewBox"].split())
+        self.assertEqual(width, height)
+        self.assertGreaterEqual(width, 48)
+
+    def test_only_portable_manifest_changes_with_codex_copy_at_directory_limits(self):
+        self.success(self.run_cli())
+        before = self.snapshot()
+        copy = {"short-description": "s" * 30, "long-description": "x" * 4000, "default-prompts": ["p" * 128]}
+        self.write_listing(**copy)
+        self.success(self.run_cli())
+        after = self.snapshot()
+        self.assertEqual([name for name in after if after[name] != before[name]], ["plugin.json"])
+        listing = json.loads(after["plugin.json"][0])["extensions"]["com.openai"]["interface"]
+        self.assertEqual(listing["shortDescription"], copy["short-description"])
+        self.assertEqual(listing["longDescription"], copy["long-description"])
+        self.assertEqual(listing["defaultPrompt"], copy["default-prompts"])
+
+    def test_display_name_at_directory_limit(self):
+        display = "a" * 30
+        source = self.fixture.replace('display-name = "JumpySpec"', f'display-name = "{display}"')
+        (self.project / "pyproject.toml").write_text(source, encoding="utf-8")
+        self.success(self.run_cli())
+        manifest = json.loads((self.output / "plugin.json").read_text(encoding="utf-8"))
+        self.assertEqual(manifest["extensions"]["com.openai"]["interface"]["displayName"], display)
+
+    def test_invalid_listing_fails_before_writing_files(self):
+        cases = {
+            "short-description": [None, "", "s" * 31, "two\nlines"],
+            "long-description": [None, " ", "x" * 4001],
+            "category": [None, ""],
+            "default-prompts": [None, [], [" "], ["a", "b", "c", "d"], ["repeat", "repeat"],
+                                ["p" * 129], ["two\nlines"], ["@example"], "one"],
+            "icon": [None, "/tmp/image.svg", "./assets/../image.svg", "./assets/file.txt"],
+        }
+        for field, values in cases.items():
+            for value in values:
+                with self.subTest(field=field, value=str(value)[:40]):
+                    self.write_listing(**{field: value})
+                    result = self.run_cli()
+                    self.assertEqual(result.returncode, 1)
+                    self.assertIn("error:", result.stderr)
+                    self.assertFalse(self.output.exists())
 
     def test_repository_package_files_match_the_canonical_source_without_writes(self):
         before = {name: (ROOT / name).read_bytes() for name in (*MANIFESTS, *CATALOGS)}
@@ -60,6 +135,10 @@ class PluginManifestTest(unittest.TestCase):
                 self.assertEqual(manifest["author"]["name"], "sample-team")
             if "repository" in manifest:
                 self.assertEqual(manifest["repository"], "https://github.com/sample-team/example-framework")
+            if name == "plugin.json":
+                listing = manifest["extensions"]["com.openai"]["interface"]
+                self.assertEqual(listing["supportURL"], manifest["repository"] + "/issues")
+                self.assertEqual(listing["privacyPolicyURL"], manifest["repository"] + "/blob/main/PRIVACY.md")
         for name in CATALOGS:
             catalog = json.loads((self.output / name).read_text(encoding="utf-8"))
             self.assertEqual(catalog["name"], "example-framework")
@@ -94,7 +173,8 @@ class PluginManifestTest(unittest.TestCase):
         path = self.project / "pyproject.toml";original = path.read_text(encoding="utf-8")
         changes = [('version = "1.2.3"', 'version = "v1.2.3"'),
                    ('name = "jumpyspec"', 'name = "../other"'),
-                   ('publisher = "jumpaolo"', 'publisher = "different-owner"')]
+                   ('publisher = "jumpaolo"', 'publisher = "different-owner"'),
+                   ('display-name = "JumpySpec"', 'display-name = "' + "x" * 31 + '"')]
         for old, new in changes:
             with self.subTest(value=new):
                 path.write_text(original.replace(old, new), encoding="utf-8")

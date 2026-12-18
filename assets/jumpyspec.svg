@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+  <defs>
+    <!-- Background Gradient 3-b -->
+    <linearGradient id="fav-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2e1065" />
+      <stop offset="35%" stop-color="#1e1b4b" />
+      <stop offset="70%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#020617" />
+    </linearGradient>
+    <radialGradient id="fav-glow" cx="25%" cy="25%" r="65%">
+      <stop offset="0%" stop-color="#7c3aed" stop-opacity="0.38" />
+      <stop offset="60%" stop-color="#4f46e5" stop-opacity="0.1" />
+      <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="fav-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#c4b5fd" stop-opacity="0.7" />
+      <stop offset="40%" stop-color="#818cf8" stop-opacity="0.25" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.04" />
+    </linearGradient>
+    <!-- Block Gradients -->
+    <linearGradient id="fav-b1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#38bdf8" /><stop offset="100%" stop-color="#2563eb" /></linearGradient>
+    <linearGradient id="fav-b2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#6366f1" /><stop offset="100%" stop-color="#4f46e5" /></linearGradient>
+    <linearGradient id="fav-b3" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#a855f7" /><stop offset="100%" stop-color="#7c3aed" /></linearGradient>
+    <linearGradient id="fav-b4" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ec4899" /><stop offset="100%" stop-color="#d946ef" /></linearGradient>
+  </defs>
+
+  <rect x="16" y="16" width="168" height="168" rx="42" fill="url(#fav-bg)" />
+  <rect x="16" y="16" width="168" height="168" rx="42" fill="url(#fav-glow)" />
+  <rect x="16" y="16" width="168" height="168" rx="42" stroke="url(#fav-rim)" stroke-width="1.5" />
+
+  <!-- Block 1: Cyan / Blue -->
+  <g transform="translate(112, 38) rotate(-6)">
+    <rect width="32" height="24" rx="6" fill="url(#fav-b1)" />
+    <line x1="6" y1="12" x2="26" y2="12" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.95" />
+  </g>
+  <!-- Block 2: Indigo -->
+  <g transform="translate(108, 72)">
+    <rect width="36" height="26" rx="6" fill="url(#fav-b2)" />
+    <line x1="8" y1="13" x2="28" y2="13" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.95" />
+  </g>
+  <!-- Block 3: Violet -->
+  <g transform="translate(108, 106)">
+    <rect width="36" height="26" rx="6" fill="url(#fav-b3)" />
+    <line x1="8" y1="13" x2="28" y2="13" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.95" />
+  </g>
+  <!-- Block 4: Pink -->
+  <g transform="translate(64, 114) rotate(12)">
+    <rect width="38" height="26" rx="6" fill="url(#fav-b4)" />
+    <line x1="8" y1="13" x2="30" y2="13" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.95" />
+  </g>
+  <!-- Sparks -->
+  <circle cx="152" cy="46" r="3" fill="#38bdf8" />
+  <circle cx="160" cy="56" r="2" fill="#a78bfa" />
+</svg>

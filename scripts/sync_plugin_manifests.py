@@ -8,7 +8,6 @@ from pathlib import Path
 import re
 import sys
 import tomllib
-from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
 OUTPUTS = (
@@ -21,7 +20,7 @@ OUTPUTS = (
 )
 
 
-def metadata(project_root: Path) -> dict:
+def metadata(project_root: Path) -> tuple[dict, dict]:
     data = tomllib.loads((project_root / "pyproject.toml").read_text(encoding="utf-8"))
     project, settings = data["project"], data["tool"]["jumpyspec"]
     name, version = project["name"], project["version"]
@@ -33,8 +32,7 @@ def metadata(project_root: Path) -> dict:
     if not re.fullmatch(r"[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*", publisher):
         raise ValueError("Publisher must identify the repository's GitHub account")
     repository = project["urls"]["Repository"]
-    parsed = urlparse(repository)
-    if parsed.scheme != "https" or parsed.netloc != "github.com" or parsed.path != f"/{publisher}/{name}":
+    if repository != f"https://github.com/{publisher}/{name}":
         raise ValueError("Repository must match the HTTPS GitHub publisher/name identity")
     for value in (project["description"], settings["display-name"], settings["short-description"], project["license"]):
         if not isinstance(value, str) or not value.strip() or "\n" in value or "\r" in value:
@@ -43,27 +41,62 @@ def metadata(project_root: Path) -> dict:
         "name": name, "version": version, "description": project["description"],
         "author": {"name": publisher, "url": f"https://github.com/{publisher}"},
         "homepage": project["urls"]["Homepage"], "repository": repository,
-        "license": project["license"], "displayName": settings["display-name"],
-        "shortDescription": settings["short-description"],
+        "license": project["license"],
+    }, settings
+
+
+def openai_interface(settings: dict, repository: str) -> dict:
+    """Apply final directory limits, which are stricter than ZIP upload limits."""
+    listing = settings["openai"]
+    display = settings["display-name"]
+    short = listing["short-description"]
+    long = listing["long-description"]
+    category = listing["category"]
+    for field, value, limit in (("displayName", display, 30), ("shortDescription", short, 30),
+                                ("longDescription", long, 4000)):
+        if not isinstance(value, str) or not value.strip() or len(value) > limit:
+            raise ValueError(f"{field} must contain 1 to {limit} characters")
+        if field != "longDescription" and value.splitlines() != [value]:
+            raise ValueError(f"{field} must fit on one line")
+    if not isinstance(category, str) or not category.strip() or category.splitlines() != [category]:
+        raise ValueError("category must be a non-empty single-line string")
+
+    prompts = listing["default-prompts"]
+    if not isinstance(prompts, list) or not 1 <= len(prompts) <= 3:
+        raise ValueError("Provide one to three default prompts")
+    for prompt in prompts:
+        if (not isinstance(prompt, str) or not prompt.strip() or len(prompt) > 128
+                or prompt.splitlines() != [prompt] or "@" in prompt):
+            raise ValueError("Each default prompt must fit on one line of 1 to 128 characters without mentions")
+    if len({prompt.strip() for prompt in prompts}) != len(prompts):
+        raise ValueError("Default prompts must be unique")
+
+    icon = listing["icon"]
+    if not re.fullmatch(r"\./assets/[A-Za-z0-9_-]+\.svg", icon):
+        raise ValueError("Use a relative SVG path under ./assets/ for the JumpySpec icon")
+    return {
+        "displayName": display, "shortDescription": short, "longDescription": long,
+        "category": category, "defaultPrompt": prompts,
+        "logo": icon, "composerIcon": icon,
+        "supportURL": f"{repository}/issues",
+        "privacyPolicyURL": f"{repository}/blob/main/PRIVACY.md",
     }
 
 
 def documents(project_root: Path) -> dict[str, dict]:
-    common = metadata(project_root)
-    display_name = common.pop("displayName")
-    short_description = common.pop("shortDescription")
+    common, settings = metadata(project_root)
+    display_name = settings["display-name"]
+    interface = openai_interface(settings, common["repository"])
     portable = {
         "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
         **common,
-        "extensions": {"com.openai": {"interface": {
-            "displayName": display_name, "shortDescription": short_description,
-        }}},
+        "extensions": {"com.openai": {"interface": interface}},
     }
     claude = dict(common)
     # Keep this serializer within Kimi's documented metadata fields/types.
     kimi = {**{key: common[key] for key in ("name", "version", "description", "homepage", "license")},
             "skills": "./skills/", "interface": {
-        "displayName": display_name, "shortDescription": short_description,
+        "displayName": display_name, "shortDescription": settings["short-description"],
     }}
     antigravity = {
         "$schema": "https://antigravity.google/schemas/v1/plugin.json",
@@ -74,7 +107,7 @@ def documents(project_root: Path) -> dict[str, dict]:
         "plugins": [{
             "name": common["name"], "source": {"source": "local", "path": "./"},
             "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
-            "category": "Productivity",
+            "category": interface["category"],
         }],
     }
     claude_marketplace = {
