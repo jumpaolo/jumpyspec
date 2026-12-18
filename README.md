@@ -1,18 +1,21 @@
 # JumpySpec
 
-Reusable agent skills for documenting and managing software project work in
-Markdown: stories, planning, delivery, issues, technical debt, commits, and
-changelogs.
+Pick up where you left off. JumpySpec helps your agent turn a rough idea
+into a plan and keep track of decisions, tasks, and progress in Markdown
+files in your project folder. Use it to plan a video shoot, record what
+you tried during a repair, or take an app from idea to release.
 
-**v0.1.0 preview.** Installation and first use have been tried locally in
-some agents; others are still pending. See
-[verification status](docs/installation.md#verification-status).
+Once you have a plan, try this in a new chat in the same folder.
+
+> Use JumpySpec to pick up where I left off. What’s done, what’s blocked, and what should I tackle next?
 
 ## Install the plugin
 
 Use your agent's native plugin manager where one is available. JumpySpec
 includes one shared set of skills for Codex, Claude Code, Cursor, Kimi Code,
-Antigravity, Grok Build, OpenCode, and Kiro IDE.
+Antigravity, Grok Build, OpenCode, and Kiro IDE. See the
+[verification status](docs/installation.md#verification-status) for tested
+hosts and limitations.
 
 You need **Python 3.12 or newer** to run the skills' helper scripts, and an
 agent able to execute commands in your project. Normal use needs only the
@@ -49,8 +52,8 @@ See [Claude Code setup and management](docs/installation.md#claude-code).
 
 ### Cursor
 
-For this preview, use Cursor's local plugins folder. Clone the repository,
-then copy it without its `.git` folder:
+Use Cursor's local plugins folder. Clone the repository, then copy it
+without its `.git` folder:
 
 ```sh
 rsync -a --exclude .git "/absolute/path/to/jumpyspec/" ~/.cursor/plugins/local/jumpyspec/
@@ -174,12 +177,13 @@ documents you are editing. Follow the
 
 ## Feedback and contributions
 
-Report problems by opening an
-[issue on GitHub](https://github.com/jumpaolo/jumpyspec/issues); the form
-asks for the details needed to reproduce them. Include the agent and version,
-operating system, Python version, JumpySpec version or revision, installation
-route, and the smallest reproducible steps. Use synthetic examples and remove private data
-from logs or documents you share. See [contributor guidance](AGENTS.md).
+Open [GitHub Issues](https://github.com/jumpaolo/jumpyspec/issues) and choose
+**Get help** for installation or usage questions, **Report a bug** for
+reproducible problems, or **Feature request** to suggest an improvement.
+
+Issues are public. Use made-up examples and remove personal information,
+credentials, and private project details from logs and screenshots.
+See the [privacy policy](PRIVACY.md) and [contributor guidance](AGENTS.md).
 
 ## License
 

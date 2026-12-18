@@ -1,0 +1,22 @@
+name: Feature request
+description: Suggest an improvement to JumpySpec.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue will be public. Use a made-up example. Leave out personal
+        information, credentials, private paths, and confidential project details.
+  - type: textarea
+    id: need
+    attributes:
+      label: What problem would you like to solve?
+      placeholder: I plan several projects and want to see which ones need my input.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What would a good result look like?
+      placeholder: A short list of open decisions grouped by project.
+    validations:
+      required: true
