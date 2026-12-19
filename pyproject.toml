@@ -16,8 +16,9 @@ display-name = "JumpySpec"
 short-description = "Project documentation, planning, and delivery skills."
 publisher = "jumpaolo"
 
-[tool.jumpyspec.openai]
-short-description = "Pick up where you left off"
+[tool.jumpyspec.listing]
+tagline = "Pick up where you left off"
+summary = "Turn ideas into tasks, track decisions, and see what to do next in a new chat."
 long-description = """\
 Start a new chat and ask, “Where were we?” JumpySpec helps you see what’s done, why you made key decisions, and what to tackle next.
 

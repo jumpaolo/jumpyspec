@@ -168,6 +168,18 @@ in any language. Documents without the schema declaration are not read or
 changed; see the
 [document contract](contracts/documents/v1/references/document-contract.md).
 
+## What runs in your workspace
+
+The skills guide your agent through each task. Depending on your request
+and permissions, the agent can read project files and Git history and run
+the bundled Python scripts to create, check, update, or archive documents
+under `_docs/`. Those documents stay in your project after you uninstall
+the plugin.
+
+The scripts run locally without network requests or telemetry. Your agent
+may process prompts, files, and command output remotely. See the
+[privacy policy](PRIVACY.md) for details.
+
 ## Local trials and development
 
 You can clone this repository with Git for local plugin trials and

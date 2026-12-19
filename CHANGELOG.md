@@ -14,6 +14,8 @@ The format follows Keep a Changelog and the project uses Semantic Versioning.
   outline a to-do app, or pick up a project in a new chat. The plugin also links to
   the privacy policy and GitHub Issues, where you can get help, report a bug, or
   request a feature.
+- The Claude Code plugin includes the JumpySpec icon and a description of how
+  to plan a project and resume it in a new chat.
 
 ### Fixed
 

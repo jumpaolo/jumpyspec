@@ -61,6 +61,10 @@ class GitCheckoutTest(unittest.TestCase):
         for name in self.files:
             data = (REPOSITORY / name).read_bytes()
             with self.subTest(file=name):
+                if name == ".claude-plugin/icon.png":
+                    # The directory icon is binary. Its PNG signature includes CRLF.
+                    self.assertTrue(data.startswith(b"\x89PNG\r\n\x1a\n"))
+                    continue
                 self.assertNotIn(b"\r\n", data, "checkout must keep LF endings (.gitattributes)")
                 text = data.decode("utf-8")
                 self.assertIsNone(PRIVATE_REFERENCES.search(text), "private reference in distributed file")

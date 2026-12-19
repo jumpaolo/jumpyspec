@@ -1,6 +1,6 @@
 {
   "name": "jumpyspec",
-  "description": "Reusable agent skills for project documentation, planning, delivery, issue tracking, technical debt, commits, and changelogs.",
+  "description": "Pick up where you left off. Turn ideas into tasks, track decisions, and see what to do next in a new chat.",
   "owner": {
     "name": "jumpaolo",
     "url": "https://github.com/jumpaolo"
@@ -9,7 +9,7 @@
     {
       "name": "jumpyspec",
       "source": "./",
-      "description": "Reusable agent skills for project documentation, planning, delivery, issue tracking, technical debt, commits, and changelogs."
+      "description": "Pick up where you left off. Turn ideas into tasks, track decisions, and see what to do next in a new chat."
     }
   ]
 }
