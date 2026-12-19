@@ -1,6 +1,7 @@
 """Native package metadata, canonical identity propagation, and read-only drift checks."""
 from pathlib import Path
 import json
+import struct
 import subprocess
 import sys
 import tempfile
@@ -42,9 +43,9 @@ class PluginManifestTest(unittest.TestCase):
 
     def write_listing(self, **changes):
         # Generate the listing from the original values for each case, independent of copy edits.
-        header = "[tool.jumpyspec.openai]"
+        header = "[tool.jumpyspec.listing]"
         before, _, rest = self.fixture.partition(header)
-        listing = tomllib.loads(self.fixture)["tool"]["jumpyspec"]["openai"]
+        listing = tomllib.loads(self.fixture)["tool"]["jumpyspec"]["listing"]
         listing.update(changes)
         lines = [f"{key} = {json.dumps(value, ensure_ascii=False)}" for key, value in listing.items()
                  if value is not None]
@@ -75,30 +76,70 @@ class PluginManifestTest(unittest.TestCase):
         self.assertEqual(width, height)
         self.assertGreaterEqual(width, 48)
 
+    def test_claude_directory_icon(self):
+        icon = ROOT / ".claude-plugin/icon.png"
+        self.assertFalse(icon.is_symlink())
+        self.assertLess(icon.stat().st_size, 2_000_000)
+        data = icon.read_bytes()
+        self.assertEqual(data[:16], b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR")
+        width, height = struct.unpack_from(">II", data, 16)
+        self.assertEqual(width, height)
+        self.assertTrue(512 <= width <= 2048)
+        self.assertTrue(data.endswith(bytes.fromhex("00000000 49454e44 ae426082")))
+
+    def test_shared_tagline_reaches_codex_and_both_claude_files(self):
+        self.success(self.run_cli())
+        before = self.snapshot()
+        self.write_listing(tagline="Where were we?", summary="Resume your project.")
+        self.success(self.run_cli())
+        after = self.snapshot()
+        manifest, catalog = ".claude-plugin/plugin.json", ".claude-plugin/marketplace.json"
+        self.assertEqual({name for name in after if after[name] != before[name]}, {"plugin.json", manifest, catalog})
+        interface = json.loads(after["plugin.json"][0])["extensions"]["com.openai"]["interface"]
+        self.assertEqual(interface["shortDescription"], "Where were we?")
+        description = "Where were we? Resume your project."
+        self.assertEqual(json.loads(after[manifest][0])["description"], description)
+        listing = json.loads(after[catalog][0])
+        self.assertEqual(listing["description"], description)
+        self.assertEqual(listing["plugins"][0]["description"], description)
+
+    def test_listing_summary_does_not_change_other_providers(self):
+        self.success(self.run_cli())
+        before = self.snapshot()
+        self.write_listing(summary="Resume your project.")
+        self.success(self.run_cli())
+        after = self.snapshot()
+        self.assertEqual({name for name in after if after[name] != before[name]},
+                         {".claude-plugin/plugin.json", ".claude-plugin/marketplace.json"})
+        manifest = json.loads(after[".claude-plugin/plugin.json"][0])
+        self.assertEqual(manifest["description"], "Pick up where you left off. Resume your project.")
+
     def test_only_portable_manifest_changes_with_codex_copy_at_directory_limits(self):
         self.success(self.run_cli())
         before = self.snapshot()
-        copy = {"short-description": "s" * 30, "long-description": "x" * 4000, "default-prompts": ["p" * 128]}
+        copy = {"long-description": "x" * 4000, "default-prompts": ["p" * 128]}
         self.write_listing(**copy)
         self.success(self.run_cli())
         after = self.snapshot()
         self.assertEqual([name for name in after if after[name] != before[name]], ["plugin.json"])
         listing = json.loads(after["plugin.json"][0])["extensions"]["com.openai"]["interface"]
-        self.assertEqual(listing["shortDescription"], copy["short-description"])
         self.assertEqual(listing["longDescription"], copy["long-description"])
         self.assertEqual(listing["defaultPrompt"], copy["default-prompts"])
 
     def test_display_name_at_directory_limit(self):
         display = "a" * 30
         source = self.fixture.replace('display-name = "JumpySpec"', f'display-name = "{display}"')
-        (self.project / "pyproject.toml").write_text(source, encoding="utf-8")
+        self.fixture = source
+        self.write_listing(tagline="s" * 30)
         self.success(self.run_cli())
         manifest = json.loads((self.output / "plugin.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["extensions"]["com.openai"]["interface"]["displayName"], display)
+        self.assertEqual(manifest["extensions"]["com.openai"]["interface"]["shortDescription"], "s" * 30)
 
     def test_invalid_listing_fails_before_writing_files(self):
         cases = {
-            "short-description": [None, "", "s" * 31, "two\nlines"],
+            "tagline": [None, "", "s" * 31, "two\nlines"],
+            "summary": [None, " ", "First\nSecond", 42],
             "long-description": [None, " ", "x" * 4001],
             "category": [None, ""],
             "default-prompts": [None, [], [" "], ["a", "b", "c", "d"], ["repeat", "repeat"],

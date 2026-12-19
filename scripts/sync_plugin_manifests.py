@@ -47,9 +47,9 @@ def metadata(project_root: Path) -> tuple[dict, dict]:
 
 def openai_interface(settings: dict, repository: str) -> dict:
     """Apply final directory limits, which are stricter than ZIP upload limits."""
-    listing = settings["openai"]
+    listing = settings["listing"]
     display = settings["display-name"]
-    short = listing["short-description"]
+    short = listing["tagline"]
     long = listing["long-description"]
     category = listing["category"]
     for field, value, limit in (("displayName", display, 30), ("shortDescription", short, 30),
@@ -83,6 +83,16 @@ def openai_interface(settings: dict, repository: str) -> dict:
     }
 
 
+def listing_description(listing: dict) -> str:
+    """Combine the shared copy for directories with a single description field."""
+    summary = listing["summary"]
+    if not isinstance(summary, str) or not summary.strip() or summary.splitlines() != [summary]:
+        raise ValueError("Listing summary must be a non-empty single-line string")
+    tagline = listing["tagline"]
+    separator = " " if tagline.endswith((".", "!", "?")) else ". "
+    return tagline + separator + summary
+
+
 def documents(project_root: Path) -> dict[str, dict]:
     common, settings = metadata(project_root)
     display_name = settings["display-name"]
@@ -92,7 +102,8 @@ def documents(project_root: Path) -> dict[str, dict]:
         **common,
         "extensions": {"com.openai": {"interface": interface}},
     }
-    claude = dict(common)
+    description = listing_description(settings["listing"])
+    claude = {**common, "description": description}
     # Keep this serializer within Kimi's documented metadata fields/types.
     kimi = {**{key: common[key] for key in ("name", "version", "description", "homepage", "license")},
             "skills": "./skills/", "interface": {
@@ -111,9 +122,9 @@ def documents(project_root: Path) -> dict[str, dict]:
         }],
     }
     claude_marketplace = {
-        "name": common["name"], "description": common["description"],
+        "name": common["name"], "description": description,
         "owner": common["author"],
-        "plugins": [{"name": common["name"], "source": "./", "description": common["description"]}],
+        "plugins": [{"name": common["name"], "source": "./", "description": description}],
     }
     return dict(zip(OUTPUTS, (portable, claude, kimi, antigravity, codex_marketplace, claude_marketplace), strict=True))
 
