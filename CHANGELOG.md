@@ -6,6 +6,15 @@ The format follows Keep a Changelog and the project uses Semantic Versioning.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-19
+
+### Added
+
+- The JumpySpec plugin for Codex includes three starter prompts to plan a short video,
+  outline a to-do app, or pick up a project in a new chat. The plugin also links to
+  the privacy policy and GitHub Issues, where you can get help, report a bug, or
+  request a feature.
+
 ### Fixed
 
 - Planning preserves task and phase references when adding story rows. It recovers valid
