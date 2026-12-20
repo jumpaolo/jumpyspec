@@ -6,36 +6,17 @@ The format follows Keep a Changelog and the project uses Semantic Versioning.
 
 ## [Unreleased]
 
-## [0.2.0] - 2026-12-19
+## [0.2.0] - 2026-12-21
 
-### Added
+### Changed
 
-- The JumpySpec plugin for Codex includes three starter prompts to plan a short video,
-  outline a to-do app, or pick up a project in a new chat. The plugin also links to
-  the privacy policy and GitHub Issues, where you can get help, report a bug, or
-  request a feature.
-- The Claude Code plugin includes the JumpySpec icon and a description of how
-  to plan a project and resume it in a new chat.
-- Cursor and other Agent Plugins clients now use the same project summary
-  as Claude Code. The Cursor setup guide covers exporting tracked files
-  with Git on macOS, Linux and Windows.
-- The Kimi Code plugin now includes the shared project summary, a longer
-  description with examples, the publisher name and the project website.
-- The Antigravity plugin now includes the JumpySpec logo, shared project
-  summary, three suggested prompts, and search keywords.
-- Grok Build terminal users can add the JumpySpec repository as a
-  marketplace source and install the plugin by name. The installation
-  guide covers skill discovery and refreshing local copies.
-- OpenCode 2.x users can load all nine skills and their supporting files
-  from a tagged release through an HTTP catalog.
-- The shared plugin manifest now declares `jumpyspec` as the activation
-  keyword for a Kiro IDE Power containing all nine skills. Users can
-  still import or copy individual skills.
+- Updated JumpySpec’s packaging to support installation through multiple
+  agent marketplaces.
 
 ### Fixed
 
-- Planning preserves task and phase references when adding story rows. It recovers valid
-  references from older tasklists and reports malformed entries with the file and task code.
+- New planning entries now preserve dependencies on specific tasks and
+  phases in other stories. Existing entries stay unchanged.
 
 ## [0.1.3] - 2026-12-08
 
