@@ -115,8 +115,10 @@ project or in your global configuration:
 }
 ```
 
-See [OpenCode setup and updates](docs/installation.md#opencode) for the
-copy-based installation and a first-use check.
+You can also load all nine skills from a release using the
+[OpenCode HTTP catalog](docs/installation.md#opencode-http-catalog).
+The [setup guide](docs/installation.md#opencode) covers local copies,
+updates, and a first-use check.
 
 ### Kiro IDE
 

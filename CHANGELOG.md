@@ -26,6 +26,8 @@ The format follows Keep a Changelog and the project uses Semantic Versioning.
 - Grok Build terminal users can add the JumpySpec repository as a
   marketplace source and install the plugin by name. The installation
   guide covers skill discovery and refreshing local copies.
+- OpenCode 2.x users can load all nine skills and their supporting files
+  from a tagged release through an HTTP catalog.
 
 ### Fixed
 

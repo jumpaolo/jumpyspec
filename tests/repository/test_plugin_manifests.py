@@ -13,6 +13,7 @@ ROOT = Path(__file__).parents[2]
 SCRIPT = ROOT / "scripts/sync_plugin_manifests.py"
 MANIFESTS = ("plugin.json", ".claude-plugin/plugin.json", ".kimi-plugin/plugin.json", ".antigravity-plugin/plugin.json")
 GROK_CATALOG = ".grok-plugin/marketplace.json"
+OPENCODE_CATALOG = "skills/index.json"
 CATALOGS = (".agents/plugins/marketplace.json", ".claude-plugin/marketplace.json", GROK_CATALOG)
 SKILLS = {"project-archive", "project-changelog", "project-commit-helper", "project-issue-tracker", "project-reopen",
           "project-story-delivery", "project-story-docs", "project-story-planning", "project-tech-debt"}
@@ -24,7 +25,9 @@ class PluginManifestTest(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name)
         self.project = self.root / "source checkout with spaces"
-        self.project.mkdir()
+        self.skill = self.project / "skills/project-test"
+        self.skill.mkdir(parents=True)
+        (self.skill / "SKILL.md").write_text("# Test\n", encoding="utf-8")
         source = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
         version = tomllib.loads(source)["project"]["version"]
         self.fixture = source.replace(f'version = "{version}"', 'version = "1.2.3"', 1)
@@ -117,6 +120,50 @@ class PluginManifestTest(unittest.TestCase):
         self.assertEqual(entry["source"], {"source": "url", "url": manifest["repository"] + ".git"})
         self.assertEqual(entry["category"], listing["category"].lower())
         self.assertEqual(entry["keywords"], listing["keywords"])
+
+    def test_opencode_catalog_includes_all_nine_skills_and_runtime_files(self):
+        project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+        entries = json.loads((ROOT / OPENCODE_CATALOG).read_text(encoding="utf-8"))["skills"]
+        self.assertEqual([entry["name"] for entry in entries], sorted(SKILLS))
+        for entry in entries:
+            skill = ROOT / "skills" / entry["name"]
+            self.assertEqual(entry["version"], project["version"])
+            resources = sorted(p.relative_to(skill).as_posix() for p in skill.rglob("*")
+                               if p.is_file() and p.suffix in {".md", ".py", ".json"} and p.name != "SKILL.md")
+            self.assertEqual(entry["files"], ["SKILL.md", *resources], skill.name)
+
+    def test_opencode_catalog_detects_new_resources_and_ignores_provider_files_and_caches(self):
+        self.success(self.run_cli())
+        before = self.snapshot()
+        for name in ("agents/openai.yaml", "scripts/__pycache__/test.pyc", "scripts/.temp.py", "notes.md"):
+            path = self.skill / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.touch()
+        self.success(self.run_cli("--check"))
+        example = self.skill / "references/examples/en/demo.md"
+        example.parent.mkdir(parents=True)
+        example.touch()
+        result = self.run_cli("--check")
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.stdout.strip(), f"stale {OPENCODE_CATALOG}")
+        self.assertEqual(self.snapshot(), before)
+        self.success(self.run_cli())
+        entry, = json.loads(self.snapshot()[OPENCODE_CATALOG][0])["skills"]
+        self.assertEqual(entry["files"], ["SKILL.md", "references/examples/en/demo.md"])
+
+    def test_opencode_catalog_rejects_missing_entry_before_writing(self):
+        (self.skill / "SKILL.md").unlink()
+        self.assertEqual(self.run_cli().returncode, 1)
+        self.assertFalse(self.output.exists())
+
+    def test_opencode_catalog_rejects_linked_resources(self):
+        (self.skill / "scripts").mkdir()
+        try:
+            (self.skill / "scripts/test.py").symlink_to(self.skill / "SKILL.md")
+        except OSError as error:
+            self.skipTest(f"Symlinks unavailable in this test environment: {error}")
+        self.assertEqual(self.run_cli().returncode, 1)
+        self.assertFalse(self.output.exists())
 
     def test_optional_keywords_only_affect_antigravity_and_grok(self):
         self.success(self.run_cli())
@@ -234,7 +281,7 @@ class PluginManifestTest(unittest.TestCase):
                     self.assertFalse(self.output.exists())
 
     def test_repository_package_files_match_the_canonical_source_without_writes(self):
-        before = {name: (ROOT / name).read_bytes() for name in (*MANIFESTS, *CATALOGS)}
+        before = {name: (ROOT / name).read_bytes() for name in (*MANIFESTS, *CATALOGS, OPENCODE_CATALOG)}
         result = subprocess.run([sys.executable, "-B", "-S", str(SCRIPT), "--check"], cwd=self.root, capture_output=True, text=True)
         self.success(result)
         self.assertEqual(before, {name: (ROOT / name).read_bytes() for name in before})
@@ -262,6 +309,8 @@ class PluginManifestTest(unittest.TestCase):
                 listing = manifest["extensions"]["com.openai"]["interface"]
                 self.assertEqual(listing["supportURL"], manifest["repository"] + "/issues")
                 self.assertEqual(listing["privacyPolicyURL"], manifest["repository"] + "/blob/main/PRIVACY.md")
+        entry, = json.loads(self.snapshot()[OPENCODE_CATALOG][0])["skills"]
+        self.assertEqual(entry, {"name": "project-test", "version": "0.2.3", "files": ["SKILL.md"]})
         for name in CATALOGS:
             catalog = json.loads((self.output / name).read_text(encoding="utf-8"))
             self.assertEqual(catalog["name"], "example-framework")
@@ -287,7 +336,7 @@ class PluginManifestTest(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn(".kimi-plugin/plugin.json", result.stdout)
         self.assertEqual(self.snapshot(), before)
-        for name in (*MANIFESTS, *CATALOGS):
+        for name in (*MANIFESTS, *CATALOGS, OPENCODE_CATALOG):
             self.assertNotIn(b"\r\n", (self.output / name).read_bytes())
 
     def test_repeated_generation_preserves_unchanged_files_and_unrelated_work(self):
