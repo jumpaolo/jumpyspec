@@ -1,0 +1,26 @@
+{
+  "name": "jumpyspec",
+  "description": "Turn ideas into structured plans with Spec-Driven Development. Track progress, capture decisions, and pick up where you left off.",
+  "owner": {
+    "name": "jumpaolo",
+    "url": "https://github.com/jumpaolo"
+  },
+  "plugins": [
+    {
+      "name": "jumpyspec",
+      "version": "0.2.0",
+      "description": "Turn ideas into structured plans with Spec-Driven Development. Track progress, capture decisions, and pick up where you left off.",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/jumpaolo/jumpyspec.git"
+      },
+      "category": "productivity",
+      "keywords": [
+        "spec-driven-development",
+        "project-planning",
+        "task-tracking",
+        "markdown"
+      ]
+    }
+  ]
+}

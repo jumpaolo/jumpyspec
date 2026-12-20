@@ -12,7 +12,8 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).parents[2]
 SCRIPT = ROOT / "scripts/sync_plugin_manifests.py"
 MANIFESTS = ("plugin.json", ".claude-plugin/plugin.json", ".kimi-plugin/plugin.json", ".antigravity-plugin/plugin.json")
-CATALOGS = (".agents/plugins/marketplace.json", ".claude-plugin/marketplace.json")
+GROK_CATALOG = ".grok-plugin/marketplace.json"
+CATALOGS = (".agents/plugins/marketplace.json", ".claude-plugin/marketplace.json", GROK_CATALOG)
 SKILLS = {"project-archive", "project-changelog", "project-commit-helper", "project-issue-tracker", "project-reopen",
           "project-story-delivery", "project-story-docs", "project-story-planning", "project-tech-debt"}
 
@@ -105,14 +106,28 @@ class PluginManifestTest(unittest.TestCase):
         self.assertGreaterEqual(width, 128)
         self.assertNotIn("skills", manifest)  # The default skills/ folder is already loaded.
 
-    def test_optional_keywords_only_affect_antigravity(self):
+    def test_grok_terminal_catalog_uses_the_portable_plugin_repository(self):
+        manifest = json.loads((ROOT / "plugin.json").read_text(encoding="utf-8"))
+        catalog = json.loads((ROOT / GROK_CATALOG).read_text(encoding="utf-8"))
+        listing = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["tool"]["jumpyspec"]["listing"]
+        entry, = catalog["plugins"]
+        self.assertEqual(catalog["owner"], manifest["author"])
+        for field in ("name", "version", "description"):
+            self.assertEqual(entry[field], manifest[field])
+        self.assertEqual(entry["source"], {"source": "url", "url": manifest["repository"] + ".git"})
+        self.assertEqual(entry["category"], listing["category"].lower())
+        self.assertEqual(entry["keywords"], listing["keywords"])
+
+    def test_optional_keywords_only_affect_antigravity_and_grok(self):
         self.success(self.run_cli())
         before = self.snapshot()
         self.write_listing(keywords=None)
         self.success(self.run_cli())
         after = self.snapshot()
-        self.assertEqual({name for name in after if after[name] != before[name]}, {".antigravity-plugin/plugin.json"})
+        self.assertEqual({name for name in after if after[name] != before[name]},
+                         {".antigravity-plugin/plugin.json", GROK_CATALOG})
         self.assertNotIn("keywords", json.loads(after[".antigravity-plugin/plugin.json"][0]))
+        self.assertNotIn("keywords", json.loads(after[GROK_CATALOG][0])["plugins"][0])
 
     def test_shared_tagline_reaches_all_listing_descriptions(self):
         self.success(self.run_cli())
@@ -122,7 +137,7 @@ class PluginManifestTest(unittest.TestCase):
         after = self.snapshot()
         manifest, catalog = ".claude-plugin/plugin.json", ".claude-plugin/marketplace.json"
         self.assertEqual({name for name in after if after[name] != before[name]},
-                         {*MANIFESTS, catalog})
+                         {*MANIFESTS, catalog, GROK_CATALOG})
         portable = json.loads(after["plugin.json"][0])
         interface = portable["extensions"]["com.openai"]["interface"]
         self.assertEqual(interface["shortDescription"], "Where were we?")
@@ -133,15 +148,16 @@ class PluginManifestTest(unittest.TestCase):
         self.assertEqual(kimi["interface"]["shortDescription"], "Where were we?")
         self.assertEqual(json.loads(after[".antigravity-plugin/plugin.json"][0])["description"], description)
         self.assertEqual(json.loads(after[manifest][0])["description"], description)
-        listing = json.loads(after[catalog][0])
-        self.assertEqual(listing["description"], description)
-        self.assertEqual(listing["plugins"][0]["description"], description)
+        for path in (catalog, GROK_CATALOG):
+            listing = json.loads(after[path][0])
+            self.assertEqual(listing["description"], description)
+            self.assertEqual(listing["plugins"][0]["description"], description)
 
     def test_summary_that_includes_the_tagline_is_used_once(self):
         summary = "Plan a project and pick up where you left off."
         self.write_listing(tagline="Pick up where you left off", summary=summary)
         self.success(self.run_cli())
-        for path in (*MANIFESTS, ".claude-plugin/marketplace.json"):
+        for path in (*MANIFESTS, ".claude-plugin/marketplace.json", GROK_CATALOG):
             manifest = json.loads((self.output / path).read_text(encoding="utf-8"))
             self.assertEqual(manifest["description"], summary, path)
             if "plugins" in manifest:
@@ -160,7 +176,7 @@ class PluginManifestTest(unittest.TestCase):
         self.success(self.run_cli())
         after = self.snapshot()
         self.assertEqual({name for name in after if after[name] != before[name]},
-                         {*MANIFESTS, ".claude-plugin/marketplace.json"})
+                         {*MANIFESTS, ".claude-plugin/marketplace.json", GROK_CATALOG})
         manifest = json.loads(after[".claude-plugin/plugin.json"][0])
         self.assertEqual(manifest["description"], "Pick up where you left off. Resume your project.")
         for path in MANIFESTS:
@@ -250,8 +266,13 @@ class PluginManifestTest(unittest.TestCase):
             catalog = json.loads((self.output / name).read_text(encoding="utf-8"))
             self.assertEqual(catalog["name"], "example-framework")
             self.assertEqual(catalog["plugins"][0]["name"], "example-framework")
-            # Catalogs defer package version to the package manifest.
-            self.assertNotIn("version", catalog["plugins"][0])
+            entry = catalog["plugins"][0]
+            if name == GROK_CATALOG:
+                self.assertEqual(entry["version"], "0.2.3")
+                self.assertEqual(entry["source"]["url"], "https://github.com/sample-team/example-framework.git")
+                self.assertEqual(catalog["owner"]["name"], "sample-team")
+            else:
+                self.assertNotIn("version", entry)
 
     def test_missing_output_check_and_drift_detection_do_not_create_or_rewrite_files(self):
         result = self.run_cli("--check")
