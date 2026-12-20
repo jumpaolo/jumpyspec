@@ -162,14 +162,22 @@ Inside a current Kimi Code CLI session:
 /plugins install https://github.com/jumpaolo/jumpyspec
 ```
 
-For a local checkout:
+The repository URL selects the latest GitHub release or, if there are no
+releases, the default branch. To pin a revision, append `/tree/<ref>` to
+the repository URL and replace `<ref>` with a published tag or commit.
+
+For a local trial, use a clean checkout containing `.kimi-plugin/plugin.json`
+and `skills/` at the root. Kimi copies local installations into its managed
+plugin directory. Reinstall after changing the source files.
 
 ```text
 /plugins install /absolute/path/to/jumpyspec
 ```
 
-Use `/plugins` to inspect, disable, or remove the installed plugin.
-Use the qualified name to invoke the story documentation skill.
+Run `/reload` and check `/plugins info jumpyspec` for the installed version
+and diagnostics. Use `/plugins` to inspect, disable, or remove the plugin.
+In a separate project, invoke the story documentation skill by its
+qualified name.
 
 ```text
 /skill:jumpyspec:project-story-docs

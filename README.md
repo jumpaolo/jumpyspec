@@ -72,8 +72,8 @@ Run inside a current Kimi Code CLI session:
 /plugins install https://github.com/jumpaolo/jumpyspec
 ```
 
-Use `/plugins` to inspect the installation. Reload or start a new session
-as directed by the host.
+Run `/reload`, then `/plugins info jumpyspec` to check the installed version
+and skills. The GitHub URL selects the latest release when one exists.
 See [Kimi Code setup and invocation](docs/installation.md#kimi-code).
 
 ### Antigravity

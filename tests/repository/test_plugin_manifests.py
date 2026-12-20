@@ -58,7 +58,9 @@ class PluginManifestTest(unittest.TestCase):
         listing = manifest["extensions"]["com.openai"]["interface"]
         self.assertEqual(listing["displayName"], "JumpySpec")
         self.assertEqual(listing["shortDescription"], "Pick up where you left off")
-        self.assertEqual(len(listing["longDescription"].split("\n\n")), 3)
+        source = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["tool"]["jumpyspec"]["listing"]
+        self.assertEqual(listing["longDescription"], source["long-description"])
+        self.assertIn("\n\n", listing["longDescription"])
         self.assertEqual(listing["category"], "Productivity")
         self.assertEqual(len(listing["defaultPrompt"]), 3)
         self.assertTrue(all(p.startswith("Use JumpySpec ") for p in listing["defaultPrompt"]))
@@ -87,46 +89,73 @@ class PluginManifestTest(unittest.TestCase):
         self.assertTrue(512 <= width <= 2048)
         self.assertTrue(data.endswith(bytes.fromhex("00000000 49454e44 ae426082")))
 
-    def test_shared_tagline_reaches_codex_and_both_claude_files(self):
+    def test_shared_tagline_reaches_codex_kimi_and_both_claude_files(self):
         self.success(self.run_cli())
         before = self.snapshot()
         self.write_listing(tagline="Where were we?", summary="Resume your project.")
         self.success(self.run_cli())
         after = self.snapshot()
         manifest, catalog = ".claude-plugin/plugin.json", ".claude-plugin/marketplace.json"
-        self.assertEqual({name for name in after if after[name] != before[name]}, {"plugin.json", manifest, catalog})
+        self.assertEqual({name for name in after if after[name] != before[name]},
+                         {"plugin.json", ".kimi-plugin/plugin.json", manifest, catalog})
         portable = json.loads(after["plugin.json"][0])
         interface = portable["extensions"]["com.openai"]["interface"]
         self.assertEqual(interface["shortDescription"], "Where were we?")
         description = "Where were we? Resume your project."
         self.assertEqual(portable["description"], description)
+        kimi = json.loads(after[".kimi-plugin/plugin.json"][0])
+        self.assertEqual(kimi["description"], description)
+        self.assertEqual(kimi["interface"]["shortDescription"], "Where were we?")
         self.assertEqual(json.loads(after[manifest][0])["description"], description)
         listing = json.loads(after[catalog][0])
         self.assertEqual(listing["description"], description)
         self.assertEqual(listing["plugins"][0]["description"], description)
 
-    def test_listing_summary_changes_only_portable_and_claude_descriptions(self):
+    def test_summary_that_includes_the_tagline_is_used_once(self):
+        summary = "Plan a project and pick up where you left off."
+        self.write_listing(tagline="Pick up where you left off", summary=summary)
+        self.success(self.run_cli())
+        for path in ("plugin.json", ".kimi-plugin/plugin.json", ".claude-plugin/plugin.json",
+                     ".claude-plugin/marketplace.json"):
+            manifest = json.loads((self.output / path).read_text(encoding="utf-8"))
+            self.assertEqual(manifest["description"], summary, path)
+            if "plugins" in manifest:
+                self.assertEqual(manifest["plugins"][0]["description"], summary)
+
+    def test_tagline_inside_a_word_is_still_prepended(self):
+        self.write_listing(tagline="Plan", summary="Planning projects with your team.")
+        self.success(self.run_cli())
+        manifest = json.loads((self.output / "plugin.json").read_text(encoding="utf-8"))
+        self.assertEqual(manifest["description"], "Plan. Planning projects with your team.")
+
+    def test_listing_summary_changes_only_portable_claude_and_kimi_descriptions(self):
         self.success(self.run_cli())
         before = self.snapshot()
         self.write_listing(summary="Resume your project.")
         self.success(self.run_cli())
         after = self.snapshot()
         self.assertEqual({name for name in after if after[name] != before[name]},
-                         {"plugin.json", ".claude-plugin/plugin.json", ".claude-plugin/marketplace.json"})
+                         {"plugin.json", ".claude-plugin/plugin.json", ".claude-plugin/marketplace.json",
+                          ".kimi-plugin/plugin.json"})
         manifest = json.loads(after[".claude-plugin/plugin.json"][0])
         self.assertEqual(manifest["description"], "Pick up where you left off. Resume your project.")
-        expected = json.loads(before["plugin.json"][0])
-        expected["description"] = manifest["description"]
-        self.assertEqual(json.loads(after["plugin.json"][0]), expected)
+        for path in ("plugin.json", ".kimi-plugin/plugin.json"):
+            expected = json.loads(before[path][0])
+            expected["description"] = manifest["description"]
+            self.assertEqual(json.loads(after[path][0]), expected)
 
-    def test_only_portable_manifest_changes_with_codex_copy_at_directory_limits(self):
+    def test_shared_long_description_and_codex_only_prompts_at_directory_limits(self):
         self.success(self.run_cli())
         before = self.snapshot()
         copy = {"long-description": "x" * 4000, "default-prompts": ["p" * 128]}
         self.write_listing(**copy)
         self.success(self.run_cli())
         after = self.snapshot()
-        self.assertEqual([name for name in after if after[name] != before[name]], ["plugin.json"])
+        self.assertEqual({name for name in after if after[name] != before[name]},
+                         {"plugin.json", ".kimi-plugin/plugin.json"})
+        expected = json.loads(before[".kimi-plugin/plugin.json"][0])
+        expected["interface"]["longDescription"] = copy["long-description"]
+        self.assertEqual(json.loads(after[".kimi-plugin/plugin.json"][0]), expected)
         listing = json.loads(after["plugin.json"][0])["extensions"]["com.openai"]["interface"]
         self.assertEqual(listing["longDescription"], copy["long-description"])
         self.assertEqual(listing["defaultPrompt"], copy["default-prompts"])
@@ -179,6 +208,10 @@ class PluginManifestTest(unittest.TestCase):
             self.assertEqual(manifest["homepage"], "https://github.com/sample-team/example-framework")
             if "author" in manifest:
                 self.assertEqual(manifest["author"]["name"], "sample-team")
+            if name == ".kimi-plugin/plugin.json":
+                self.assertEqual(manifest["skills"], "./skills/")
+                self.assertEqual(manifest["interface"]["developerName"], "sample-team")
+                self.assertEqual(manifest["interface"]["websiteURL"], manifest["homepage"])
             if "repository" in manifest:
                 self.assertEqual(manifest["repository"], "https://github.com/sample-team/example-framework")
             if name == "plugin.json":

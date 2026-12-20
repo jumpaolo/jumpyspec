@@ -19,6 +19,8 @@ The format follows Keep a Changelog and the project uses Semantic Versioning.
 - Cursor and other Agent Plugins clients now use the same project summary
   as Claude Code. The Cursor setup guide covers exporting tracked files
   with Git on macOS, Linux and Windows.
+- The Kimi Code plugin now includes the shared project summary, a longer
+  description with examples, the publisher name and the project website.
 
 ### Fixed
 
