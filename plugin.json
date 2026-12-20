@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "jumpyspec",
   "version": "0.2.0",
-  "description": "Pick up where you left off. Turn ideas into tasks, track decisions, and see what to do next in a new chat.",
+  "description": "Turn ideas into structured plans with Spec-Driven Development. Track progress, capture decisions, and pick up where you left off.",
   "author": {
     "name": "jumpaolo",
     "url": "https://github.com/jumpaolo"
@@ -15,7 +15,7 @@
       "interface": {
         "displayName": "JumpySpec",
         "shortDescription": "Pick up where you left off",
-        "longDescription": "Start a new chat and ask, “Where were we?” JumpySpec helps you see what’s done, why you made key decisions, and what to tackle next.\n\nPlan a video shoot, track what you’ve already tried during a repair, or take an app from idea to launch. Break your project into steps and adjust the plan as you go.\n\nJumpySpec keeps your plans, decisions, and progress in Markdown files in your project folder, so you can pick up where you left off, on your own or with a team.",
+        "longDescription": "Every great project starts with an idea. JumpySpec helps you turn that idea into a clear plan and follow it through to completion.\n\nDefine what you want to achieve, clarify requirements, and break your project into stories, phases, and actionable tasks. Track progress, document decisions, and adapt your plan as your project evolves.\n\nBuilt around the principles of Spec-Driven Development (SDD), JumpySpec brings structure to everything from building software to planning a video or tackling a complex repair.\n\nStarting a new chat? Switching AI agents? Just ask “Where were we?” and pick up right where you left off.\n\nYour project knowledge stays with you, stored in human-readable Markdown files alongside your work.",
         "category": "Productivity",
         "defaultPrompt": [
           "Use JumpySpec to create a story for a short video from idea to final edit. First ask for the project code, language and brief.",

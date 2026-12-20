@@ -34,7 +34,7 @@ def metadata(project_root: Path) -> tuple[dict, dict]:
     repository = project["urls"]["Repository"]
     if repository != f"https://github.com/{publisher}/{name}":
         raise ValueError("Repository must match the HTTPS GitHub publisher/name identity")
-    for value in (project["description"], settings["display-name"], settings["short-description"], project["license"]):
+    for value in (project["description"], settings["display-name"], project["license"]):
         if not isinstance(value, str) or not value.strip() or "\n" in value or "\r" in value:
             raise ValueError("Plugin metadata must contain non-empty single-line strings")
     return {
@@ -89,6 +89,9 @@ def listing_description(listing: dict) -> str:
     if not isinstance(summary, str) or not summary.strip() or summary.splitlines() != [summary]:
         raise ValueError("Listing summary must be a non-empty single-line string")
     tagline = listing["tagline"]
+    # A complete summary may already include the tagline as its closing phrase.
+    if re.search(rf"(?<!\w){re.escape(tagline)}(?!\w)", summary, re.IGNORECASE):
+        return summary
     separator = " " if tagline.endswith((".", "!", "?")) else ". "
     return tagline + separator + summary
 
@@ -97,7 +100,8 @@ def documents(project_root: Path) -> dict[str, dict]:
     common, settings = metadata(project_root)
     display_name = settings["display-name"]
     interface = openai_interface(settings, common["repository"])
-    description = listing_description(settings["listing"])
+    listing = settings["listing"]
+    description = listing_description(listing)
     portable = {
         "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
         **common,
@@ -106,10 +110,18 @@ def documents(project_root: Path) -> dict[str, dict]:
     }
     claude = {**common, "description": description}
     # Keep this serializer within Kimi's documented metadata fields/types.
-    kimi = {**{key: common[key] for key in ("name", "version", "description", "homepage", "license")},
-            "skills": "./skills/", "interface": {
-        "displayName": display_name, "shortDescription": settings["short-description"],
-    }}
+    kimi = {
+        **{key: common[key] for key in ("name", "version", "homepage", "license")},
+        "description": description,
+        "skills": "./skills/",
+        "interface": {
+            "displayName": display_name,
+            "shortDescription": listing["tagline"],
+            "longDescription": listing["long-description"],
+            "developerName": common["author"]["name"],
+            "websiteURL": common["homepage"],
+        },
+    }
     antigravity = {
         "$schema": "https://antigravity.google/schemas/v1/plugin.json",
         **common, "displayName": display_name,
