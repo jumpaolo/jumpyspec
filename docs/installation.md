@@ -122,23 +122,28 @@ a new session to apply an update. See [Claude's installation guide](https://code
 
 ## Cursor
 
-Use a current desktop client with Agent Plugins support; early 0.x clients
-do not load plugins. Clone a revision containing the plugin files and copy it,
-without its `.git` folder, into `~/.cursor/plugins/local/jumpyspec`:
+Use a current desktop client with Agent Plugins support. In a clean clone,
+check out the revision you want to test. From the repository root, run
+this command in a shell or PowerShell with a new or empty destination.
+Keep the trailing slash. Git exports the files in the index, leaving out
+the repository history, virtual environments and untracked files.
 
 ```sh
-rsync -a --exclude .git "/absolute/path/to/jumpyspec/" ~/.cursor/plugins/local/jumpyspec/
+git checkout-index --all --prefix="$HOME/.cursor/plugins/local/jumpyspec/"
 ```
 
-Restart Cursor and check that JumpySpec appears as a local plugin in the
-plugins panel. The installed folder must contain `plugin.json` and `skills/`
-at its root. **Import from Disk** in Customize is an alternative where
-available.
+Run **Developer: Reload Window** or restart Cursor. In **Customize**, check
+that JumpySpec appears as a local plugin with nine skills. The installed
+folder must contain `plugin.json` and `skills/` at its root. **Import from
+Disk** in Customize is an alternative where available. To verify that
+the agent runs the helpers, try [Your first story](first-story.md) in
+a separate project.
 
 The editor only follows local plugin symlinks that resolve inside the local
 plugins folder. Enterprise administrators may disable local imports. If a
 marketplace copy also appears in Customize, keep one source active while
-verifying an update. See the [editor's local plugin documentation](https://docs.grok.com/build/agents-window/plugins#test-plugins-locally).
+verifying an update. The [editor's local plugin folder](https://docs.grok.com/build/agents-window/plugins#test-plugins-locally)
+is separate from the [Grok Build terminal installation](#grok-build).
 
 ### Update Cursor
 

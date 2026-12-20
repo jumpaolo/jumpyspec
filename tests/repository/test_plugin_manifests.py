@@ -38,7 +38,7 @@ class PluginManifestTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
 
     def snapshot(self):
-        return {str(p.relative_to(self.output)): (p.read_bytes(), p.stat().st_mtime_ns)
+        return {p.relative_to(self.output).as_posix(): (p.read_bytes(), p.stat().st_mtime_ns)
                 for p in self.output.rglob("*") if p.is_file()}
 
     def write_listing(self, **changes):
@@ -95,24 +95,29 @@ class PluginManifestTest(unittest.TestCase):
         after = self.snapshot()
         manifest, catalog = ".claude-plugin/plugin.json", ".claude-plugin/marketplace.json"
         self.assertEqual({name for name in after if after[name] != before[name]}, {"plugin.json", manifest, catalog})
-        interface = json.loads(after["plugin.json"][0])["extensions"]["com.openai"]["interface"]
+        portable = json.loads(after["plugin.json"][0])
+        interface = portable["extensions"]["com.openai"]["interface"]
         self.assertEqual(interface["shortDescription"], "Where were we?")
         description = "Where were we? Resume your project."
+        self.assertEqual(portable["description"], description)
         self.assertEqual(json.loads(after[manifest][0])["description"], description)
         listing = json.loads(after[catalog][0])
         self.assertEqual(listing["description"], description)
         self.assertEqual(listing["plugins"][0]["description"], description)
 
-    def test_listing_summary_does_not_change_other_providers(self):
+    def test_listing_summary_changes_only_portable_and_claude_descriptions(self):
         self.success(self.run_cli())
         before = self.snapshot()
         self.write_listing(summary="Resume your project.")
         self.success(self.run_cli())
         after = self.snapshot()
         self.assertEqual({name for name in after if after[name] != before[name]},
-                         {".claude-plugin/plugin.json", ".claude-plugin/marketplace.json"})
+                         {"plugin.json", ".claude-plugin/plugin.json", ".claude-plugin/marketplace.json"})
         manifest = json.loads(after[".claude-plugin/plugin.json"][0])
         self.assertEqual(manifest["description"], "Pick up where you left off. Resume your project.")
+        expected = json.loads(before["plugin.json"][0])
+        expected["description"] = manifest["description"]
+        self.assertEqual(json.loads(after["plugin.json"][0]), expected)
 
     def test_only_portable_manifest_changes_with_codex_copy_at_directory_limits(self):
         self.success(self.run_cli())

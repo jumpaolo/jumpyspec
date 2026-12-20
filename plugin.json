@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "jumpyspec",
   "version": "0.2.0",
-  "description": "Reusable agent skills for project documentation, planning, delivery, issue tracking, technical debt, commits, and changelogs.",
+  "description": "Pick up where you left off. Turn ideas into tasks, track decisions, and see what to do next in a new chat.",
   "author": {
     "name": "jumpaolo",
     "url": "https://github.com/jumpaolo"

@@ -97,12 +97,13 @@ def documents(project_root: Path) -> dict[str, dict]:
     common, settings = metadata(project_root)
     display_name = settings["display-name"]
     interface = openai_interface(settings, common["repository"])
+    description = listing_description(settings["listing"])
     portable = {
         "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
         **common,
+        "description": description,
         "extensions": {"com.openai": {"interface": interface}},
     }
-    description = listing_description(settings["listing"])
     claude = {**common, "description": description}
     # Keep this serializer within Kimi's documented metadata fields/types.
     kimi = {**{key: common[key] for key in ("name", "version", "description", "homepage", "license")},
