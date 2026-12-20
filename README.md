@@ -122,10 +122,12 @@ updates, and a first-use check.
 
 ### Kiro IDE
 
-Import individual JumpySpec skills from GitHub in Kiro, or copy all nine
-skill folders from a local checkout or release. See the
-[Kiro IDE installation guide](docs/installation.md#kiro-ide) for both
-installation methods and a first-use check.
+Install all nine skills as one custom Power. In **Powers → Add Custom Power**,
+choose **Import power from a folder** and select the JumpySpec checkout
+containing `plugin.json`. Mention **JumpySpec** in a new chat.
+
+The [Kiro IDE guide](docs/installation.md#kiro-ide) also covers installing
+from GitHub, using individual skills, and checking which copy runs.
 
 ## First use
 

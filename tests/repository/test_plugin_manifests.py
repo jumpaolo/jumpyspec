@@ -165,7 +165,18 @@ class PluginManifestTest(unittest.TestCase):
         self.assertEqual(self.run_cli().returncode, 1)
         self.assertFalse(self.output.exists())
 
-    def test_optional_keywords_only_affect_antigravity_and_grok(self):
+    def test_kiro_power_uses_the_portable_manifest_and_project_name_for_activation(self):
+        manifest = json.loads((ROOT / "plugin.json").read_text(encoding="utf-8"))
+        self.assertEqual(manifest["$schema"], "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json")
+        self.assertEqual(manifest["keywords"], ["jumpyspec"])
+        self.assertTrue(manifest["author"]["name"])
+        self.assertEqual(manifest["license"], "MIT")
+        self.assertTrue(manifest["description"].strip())
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn("](PRIVACY.md)", readme)
+        self.assertIn(f"]({manifest['repository']}/issues)", readme)
+
+    def test_optional_search_keywords_only_affect_antigravity_and_grok(self):
         self.success(self.run_cli())
         before = self.snapshot()
         self.write_listing(keywords=None)
@@ -306,6 +317,7 @@ class PluginManifestTest(unittest.TestCase):
             if "repository" in manifest:
                 self.assertEqual(manifest["repository"], "https://github.com/sample-team/example-framework")
             if name == "plugin.json":
+                self.assertEqual(manifest["keywords"], ["example-framework"])
                 listing = manifest["extensions"]["com.openai"]["interface"]
                 self.assertEqual(listing["supportURL"], manifest["repository"] + "/issues")
                 self.assertEqual(listing["privacyPolicyURL"], manifest["repository"] + "/blob/main/PRIVACY.md")

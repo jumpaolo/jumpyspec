@@ -28,6 +28,9 @@ The format follows Keep a Changelog and the project uses Semantic Versioning.
   guide covers skill discovery and refreshing local copies.
 - OpenCode 2.x users can load all nine skills and their supporting files
   from a tagged release through an HTTP catalog.
+- The shared plugin manifest now declares `jumpyspec` as the activation
+  keyword for a Kiro IDE Power containing all nine skills. Users can
+  still import or copy individual skills.
 
 ### Fixed
 

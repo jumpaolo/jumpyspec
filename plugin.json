@@ -10,6 +10,9 @@
   "homepage": "https://github.com/jumpaolo/jumpyspec",
   "repository": "https://github.com/jumpaolo/jumpyspec",
   "license": "MIT",
+  "keywords": [
+    "jumpyspec"
+  ],
   "extensions": {
     "com.openai": {
       "interface": {
