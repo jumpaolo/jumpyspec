@@ -23,6 +23,9 @@ The format follows Keep a Changelog and the project uses Semantic Versioning.
   description with examples, the publisher name and the project website.
 - The Antigravity plugin now includes the JumpySpec logo, shared project
   summary, three suggested prompts, and search keywords.
+- Grok Build terminal users can add the JumpySpec repository as a
+  marketplace source and install the plugin by name. The installation
+  guide covers skill discovery and refreshing local copies.
 
 ### Fixed
 

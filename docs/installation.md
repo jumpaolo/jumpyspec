@@ -239,26 +239,62 @@ and [validation guidance for multi-tool repositories](https://antigravity.google
 
 ## Grok Build
 
-From your terminal:
+The [Agents Window](https://docs.grok.com/build/agents-window/plugins#test-plugins-locally)
+uses the [Cursor local plugin folder](#cursor). The [Terminal UI](https://docs.grok.com/build/features/skills-plugins-marketplaces)
+has its own plugin manager and marketplace sources. The commands below
+apply to the terminal. Choose one installation method per profile.
+
+### Install directly in the terminal
+
+Review the source before using `--trust`. It allows Grok to install
+the plugin without another confirmation. JumpySpec includes skills
+and Python helpers, with no hooks, agents, or MCP servers.
 
 ```sh
 grok plugin install jumpaolo/jumpyspec --trust
 ```
 
-For a local checkout:
+To test an unpublished revision, validate and install a clean local
+checkout instead. Run these commands from outside the checkout.
 
 ```sh
+grok plugin validate "/absolute/path/to/jumpyspec"
 grok plugin install "/absolute/path/to/jumpyspec" --trust
 ```
 
-Grok requires explicit trust before installing a plugin, because plugins can
-run hooks, MCP servers, and skills. Without `--trust` a non-interactive
-install stops and asks you to re-run it. JumpySpec has no hooks, commands,
-agents, or MCP servers; `grok plugin validate` reports one skill directory.
+### Add the repository as a terminal marketplace
 
-Inspect the plugin with `grok plugin list` and `grok plugin details jumpyspec`.
-The list shows an installation name derived from the source, such as
-`jumpyspec-<hash>`; management commands use the plugin name `jumpyspec`:
+Once the default branch contains `.grok-plugin/marketplace.json`, you can
+add the repository as a source and browse it in `/marketplace`. Check
+the available entry before installing by name.
+
+```sh
+grok plugin marketplace add jumpaolo/jumpyspec
+grok plugin list --json --available
+grok plugin install jumpyspec --trust
+```
+
+The entry fetches the plugin from the GitHub repository's default
+branch. Its version is a display value. For a specific revision, use
+the direct install command with `jumpaolo/jumpyspec@<commit-sha>`
+and replace the placeholder with the full published commit ID.
+
+### Verify the terminal installation
+
+From a separate project, run:
+
+```sh
+grok plugin details jumpyspec
+grok inspect --json
+```
+
+Validation and plugin details count one skill directory. In the
+`skills` section of the inspection output, look for nine entries with
+`source.plugin_name` set to `jumpyspec`. A remote catalog entry can
+show zero skills before installation. Open `/skills` in a new session
+and try [Your first story](first-story.md) to check invocation.
+
+Use the plugin name for management commands:
 
 ```sh
 grok plugin disable jumpyspec
@@ -267,12 +303,18 @@ grok plugin uninstall jumpyspec
 
 ### Update Grok Build
 
-For a GitHub install, run `grok plugin update jumpyspec` and inspect the
-result with `grok plugin details jumpyspec`. For a local-path install,
-switch the linked checkout to the desired revision in place. Start a new
-session and check that the updated skill is available. The linked checkout
-must stay in place while the local plugin is installed. See the
-[Grok Build Terminal UI plugin guide](https://docs.grok.com/build/features/skills-plugins-marketplaces).
+For a GitHub install, run `grok plugin update jumpyspec` and check
+`grok plugin details jumpyspec`. For a local install, check whether
+the installed files reflect your changes. Grok Build 1.0.92 can keep a
+copy even when the update command reports a live link. To refresh that
+copy, preserve plugin data and reinstall from the desired checkout:
+
+```sh
+grok plugin uninstall jumpyspec --keep-data
+grok plugin install "/absolute/path/to/jumpyspec" --trust
+```
+
+Start a new session and repeat the verification above.
 
 ## OpenCode
 

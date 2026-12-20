@@ -17,6 +17,7 @@ OUTPUTS = (
     ".antigravity-plugin/plugin.json",
     ".agents/plugins/marketplace.json",
     ".claude-plugin/marketplace.json",
+    ".grok-plugin/marketplace.json",
 )
 
 
@@ -147,7 +148,20 @@ def documents(project_root: Path) -> dict[str, dict]:
         "owner": common["author"],
         "plugins": [{"name": common["name"], "source": "./", "description": description}],
     }
-    return dict(zip(OUTPUTS, (portable, claude, kimi, antigravity, codex_marketplace, claude_marketplace), strict=True))
+    # Grok's terminal skips local catalogue entries pointing to the repository root.
+    grok_entry = {
+        "name": common["name"], "version": common["version"], "description": description,
+        "source": {"source": "url", "url": common["repository"] + ".git"},
+        "category": listing["category"].lower(),
+    }
+    if keywords:
+        grok_entry["keywords"] = keywords
+    grok_marketplace = {
+        "name": common["name"], "description": description,
+        "owner": common["author"], "plugins": [grok_entry],
+    }
+    outputs = (portable, claude, kimi, antigravity, codex_marketplace, claude_marketplace, grok_marketplace)
+    return dict(zip(OUTPUTS, outputs, strict=True))
 
 
 def synchronize(project_root: Path, output_root: Path, *, check: bool) -> list[str]:

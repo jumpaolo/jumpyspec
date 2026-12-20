@@ -90,16 +90,17 @@ See [Antigravity setup and validation](docs/installation.md#antigravity).
 
 ### Grok Build
 
-Run in your terminal:
+In the Agents Window, follow the [Cursor instructions](#cursor).
+For the Grok Build terminal, review the source before granting trust and run:
 
 ```sh
 grok plugin install jumpaolo/jumpyspec --trust
+grok plugin details jumpyspec
 ```
 
-Grok asks you to trust a plugin before installing it, because plugins can
-run hooks, MCP servers, and skills. JumpySpec contains only skills and their
-Python helper scripts. Check the installation with `grok plugin list`.
-See [Grok Build setup and management](docs/installation.md#grok-build).
+Open `/skills` in a new terminal session to check the nine skills.
+The [Grok Build guide](docs/installation.md#grok-build) also covers
+adding the JumpySpec repository as a marketplace source.
 
 ### OpenCode
 
