@@ -1,0 +1,27 @@
+name: Get help
+description: Ask how to install JumpySpec or use it for a project.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue will be public. Use a made-up example. Leave out personal
+        information, credentials, private paths, and confidential project details.
+  - type: textarea
+    id: goal
+    attributes:
+      label: What are you trying to do?
+      placeholder: I want to plan a short video and come back to it in a new chat.
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: Where do you need help?
+      placeholder: I installed the plugin. How do I start my first story?
+    validations:
+      required: true
+  - type: input
+    id: agent
+    attributes:
+      label: Which agent are you using?
+      placeholder: Codex, Claude Code, or another agent

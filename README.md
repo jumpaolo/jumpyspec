@@ -1,18 +1,21 @@
 # JumpySpec
 
-Reusable agent skills for documenting and managing software project work in
-Markdown: stories, planning, delivery, issues, technical debt, commits, and
-changelogs.
+Pick up where you left off. JumpySpec helps your agent turn a rough idea
+into a plan and keep track of decisions, tasks, and progress in Markdown
+files in your project folder. Use it to plan a video shoot, record what
+you tried during a repair, or take an app from idea to release.
 
-**v0.1.0 preview.** Installation and first use have been tried locally in
-some agents; others are still pending. See
-[verification status](docs/installation.md#verification-status).
+Once you have a plan, try this in a new chat in the same folder.
+
+> Use JumpySpec to pick up where I left off. What’s done, what’s blocked, and what should I tackle next?
 
 ## Install the plugin
 
 Use your agent's native plugin manager where one is available. JumpySpec
 includes one shared set of skills for Codex, Claude Code, Cursor, Kimi Code,
-Antigravity, Grok Build, OpenCode, and Kiro IDE.
+Antigravity, Grok Build, OpenCode, and Kiro IDE. See the
+[verification status](docs/installation.md#verification-status) for tested
+hosts and limitations.
 
 You need **Python 3.12 or newer** to run the skills' helper scripts, and an
 agent able to execute commands in your project. Normal use needs only the
@@ -49,15 +52,15 @@ See [Claude Code setup and management](docs/installation.md#claude-code).
 
 ### Cursor
 
-For this preview, use Cursor's local plugins folder. Clone the repository,
-then copy it without its `.git` folder:
+From a clean clone, export the tracked files to an empty local plugin
+folder. Run this in the repository root using a shell or PowerShell.
 
 ```sh
-rsync -a --exclude .git "/absolute/path/to/jumpyspec/" ~/.cursor/plugins/local/jumpyspec/
+git checkout-index --all --prefix="$HOME/.cursor/plugins/local/jumpyspec/"
 ```
 
-Restart Cursor and check that JumpySpec appears as a local plugin. A current
-client with Agent Plugins support is required.
+Reload the Cursor window and look for JumpySpec and its nine skills in
+Customize. A current client with Agent Plugins support is required.
 
 See [Cursor setup and limitations](docs/installation.md#cursor).
 
@@ -69,8 +72,8 @@ Run inside a current Kimi Code CLI session:
 /plugins install https://github.com/jumpaolo/jumpyspec
 ```
 
-Use `/plugins` to inspect the installation. Reload or start a new session
-as directed by the host.
+Run `/reload`, then `/plugins info jumpyspec` to check the installed version
+and skills. The GitHub URL selects the latest release when one exists.
 See [Kimi Code setup and invocation](docs/installation.md#kimi-code).
 
 ### Antigravity
@@ -81,21 +84,23 @@ Run in your terminal:
 agy plugin install https://github.com/jumpaolo/jumpyspec
 ```
 
-Check the installation with `agy plugin list --json` and start a new session
-where required. See [Antigravity setup and management](docs/installation.md#antigravity).
+Check that `agy plugin list --json` shows JumpySpec as enabled. Start a new
+session in your project and try one of the three suggested prompts.
+See [Antigravity setup and validation](docs/installation.md#antigravity).
 
 ### Grok Build
 
-Run in your terminal:
+In the Agents Window, follow the [Cursor instructions](#cursor).
+For the Grok Build terminal, review the source before granting trust and run:
 
 ```sh
 grok plugin install jumpaolo/jumpyspec --trust
+grok plugin details jumpyspec
 ```
 
-Grok asks you to trust a plugin before installing it, because plugins can
-run hooks, MCP servers, and skills. JumpySpec contains only skills and their
-Python helper scripts. Check the installation with `grok plugin list`.
-See [Grok Build setup and management](docs/installation.md#grok-build).
+Open `/skills` in a new terminal session to check the nine skills.
+The [Grok Build guide](docs/installation.md#grok-build) also covers
+adding the JumpySpec repository as a marketplace source.
 
 ### OpenCode
 
@@ -110,15 +115,19 @@ project or in your global configuration:
 }
 ```
 
-See [OpenCode setup and updates](docs/installation.md#opencode) for the
-copy-based installation and a first-use check.
+You can also load all nine skills from a release using the
+[OpenCode HTTP catalog](docs/installation.md#opencode-http-catalog).
+The [setup guide](docs/installation.md#opencode) covers local copies,
+updates, and a first-use check.
 
 ### Kiro IDE
 
-Import individual JumpySpec skills from GitHub in Kiro, or copy all nine
-skill folders from a local checkout or release. See the
-[Kiro IDE installation guide](docs/installation.md#kiro-ide) for both
-installation methods and a first-use check.
+Install all nine skills as one custom Power. In **Powers → Add Custom Power**,
+choose **Import power from a folder** and select the JumpySpec checkout
+containing `plugin.json`. Mention **JumpySpec** in a new chat.
+
+The [Kiro IDE guide](docs/installation.md#kiro-ide) also covers installing
+from GitHub, using individual skills, and checking which copy runs.
 
 ## First use
 
@@ -165,6 +174,18 @@ in any language. Documents without the schema declaration are not read or
 changed; see the
 [document contract](contracts/documents/v1/references/document-contract.md).
 
+## What runs in your workspace
+
+The skills guide your agent through each task. Depending on your request
+and permissions, the agent can read project files and Git history and run
+the bundled Python scripts to create, check, update, or archive documents
+under `_docs/`. Those documents stay in your project after you uninstall
+the plugin.
+
+The scripts run locally without network requests or telemetry. Your agent
+may process prompts, files, and command output remotely. See the
+[privacy policy](PRIVACY.md) for details.
+
 ## Local trials and development
 
 You can clone this repository with Git for local plugin trials and
@@ -174,12 +195,13 @@ documents you are editing. Follow the
 
 ## Feedback and contributions
 
-Report problems by opening an
-[issue on GitHub](https://github.com/jumpaolo/jumpyspec/issues); the form
-asks for the details needed to reproduce them. Include the agent and version,
-operating system, Python version, JumpySpec version or revision, installation
-route, and the smallest reproducible steps. Use synthetic examples and remove private data
-from logs or documents you share. See [contributor guidance](AGENTS.md).
+Open [GitHub Issues](https://github.com/jumpaolo/jumpyspec/issues) and choose
+**Get help** for installation or usage questions, **Report a bug** for
+reproducible problems, or **Feature request** to suggest an improvement.
+
+Issues are public. Use made-up examples and remove personal information,
+credentials, and private project details from logs and screenshots.
+See the [privacy policy](PRIVACY.md) and [contributor guidance](AGENTS.md).
 
 ## License
 

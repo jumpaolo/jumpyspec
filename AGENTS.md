@@ -50,6 +50,11 @@ skill's documented workflow.
   Activity pull requests are squash merged; release pull requests from
   `develop` to `main` use merge commits. Tags and releases identify the released
   commit on `main`.
+- Name branches by the kind of work.
+  - Use `feature/<story-code>_<short-desc>` or `feature/<td-code>_<short-desc>`
+    for features tracked as stories or technical debt.
+  - Use `fix/<issue-code>_<short-desc>` for fixes tracked as issues.
+  - Use `release/vX.Y.Z` for releases.
 - Keep pull requests focused. Explain the problem, resulting behavior,
   compatibility implications, and verification performed.
 - Agents must have human authorization for commits, pushes, pull requests,
@@ -58,7 +63,7 @@ skill's documented workflow.
 
 ### Release checklist
 
-1. Prepare release changes on an activity branch based on `develop`. Confirm
+1. Prepare release changes on a release branch based on `develop`. Confirm
    the release version, date, and changes intended for distribution.
 2. Set `[project].version` in `pyproject.toml`, refresh `uv.lock` with
    `uv lock`, and regenerate the provider manifests and catalogs with

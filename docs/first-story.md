@@ -195,9 +195,10 @@ been verified.
 
 - The example is synthetic. It shows the documentation workflow, not a
   working catalogue.
-- Skills are instructions to the agent. Results depend on the host and
-  model; installation and invocation tests in the supported hosts are
-  still pending. See the [verification status](installation.md#verification-status).
+- Results depend on the host and model. The
+  [verification status](installation.md#verification-status) lists which
+  agents installed the plugin and ran a helper. Those checks cover only
+  part of this walkthrough.
 - The helper scripts manage structure and states only. Requirements,
   analysis, and decisions are written by the agent or by you.
 - The planning keeps a story's short description once written. If the

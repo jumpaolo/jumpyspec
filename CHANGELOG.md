@@ -4,6 +4,20 @@ All notable changes to this project are documented in this file.
 
 The format follows Keep a Changelog and the project uses Semantic Versioning.
 
+## [Unreleased]
+
+## [0.2.0] - 2026-12-21
+
+### Changed
+
+- Updated JumpySpec’s packaging to support installation through multiple
+  agent marketplaces.
+
+### Fixed
+
+- New planning entries now preserve dependencies on specific tasks and
+  phases in other stories. Existing entries stay unchanged.
+
 ## [0.1.3] - 2026-12-08
 
 ### Added

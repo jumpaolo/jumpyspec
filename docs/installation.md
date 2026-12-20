@@ -1,15 +1,13 @@
 # Installation and local use
 
 JumpySpec contains nine reusable skills. It ships native plugin manifests for
-the hosts that support them; OpenCode and Kiro IDE work from the skill folders
-themselves. The plugin name and repository marketplace name are both
-`jumpyspec`.
+the hosts that support them and an HTTP catalog for OpenCode. The plugin
+name and repository marketplace name are both `jumpyspec`.
 
-This is a preview guide. Use a revision containing `plugin.json`, `skills/`,
-and the provider manifests/catalogs. An older bootstrap branch cannot be
-installed with these instructions. Repository access and public marketplace
-listing are separate: these instructions do not imply that JumpySpec has
-been admitted to an official public marketplace.
+This guide covers installation from GitHub and local checkouts. Use a
+revision containing `plugin.json`, `skills/`, and the provider manifests
+and catalogs. JumpySpec does not require a separate account. See the
+[privacy policy](../PRIVACY.md) for how the plugin uses your workspace.
 
 ## Prerequisites
 
@@ -38,7 +36,8 @@ and jsonschema are development tools, not user runtime requirements.
 
 ## Codex
 
-From your terminal:
+Run these commands in your terminal to register the GitHub repository
+as a marketplace and install the plugin.
 
 ```sh
 codex plugin marketplace add jumpaolo/jumpyspec
@@ -122,23 +121,28 @@ a new session to apply an update. See [Claude's installation guide](https://code
 
 ## Cursor
 
-Use a current desktop client with Agent Plugins support; early 0.x clients
-do not load plugins. Clone a revision containing the plugin files and copy it,
-without its `.git` folder, into `~/.cursor/plugins/local/jumpyspec`:
+Use a current desktop client with Agent Plugins support. In a clean clone,
+check out the revision you want to test. From the repository root, run
+this command in a shell or PowerShell with a new or empty destination.
+Keep the trailing slash. Git exports the files in the index, leaving out
+the repository history, virtual environments and untracked files.
 
 ```sh
-rsync -a --exclude .git "/absolute/path/to/jumpyspec/" ~/.cursor/plugins/local/jumpyspec/
+git checkout-index --all --prefix="$HOME/.cursor/plugins/local/jumpyspec/"
 ```
 
-Restart Cursor and check that JumpySpec appears as a local plugin in the
-plugins panel. The installed folder must contain `plugin.json` and `skills/`
-at its root. **Import from Disk** in Customize is an alternative where
-available.
+Run **Developer: Reload Window** or restart Cursor. In **Customize**, check
+that JumpySpec appears as a local plugin with nine skills. The installed
+folder must contain `plugin.json` and `skills/` at its root. **Import from
+Disk** in Customize is an alternative where available. To verify that
+the agent runs the helpers, try [Your first story](first-story.md) in
+a separate project.
 
 The editor only follows local plugin symlinks that resolve inside the local
 plugins folder. Enterprise administrators may disable local imports. If a
 marketplace copy also appears in Customize, keep one source active while
-verifying an update. See the [editor's local plugin documentation](https://docs.grok.com/build/agents-window/plugins#test-plugins-locally).
+verifying an update. The [editor's local plugin folder](https://docs.grok.com/build/agents-window/plugins#test-plugins-locally)
+is separate from the [Grok Build terminal installation](#grok-build).
 
 ### Update Cursor
 
@@ -157,14 +161,22 @@ Inside a current Kimi Code CLI session:
 /plugins install https://github.com/jumpaolo/jumpyspec
 ```
 
-For a local checkout:
+The repository URL selects the latest GitHub release or, if there are no
+releases, the default branch. To pin a revision, append `/tree/<ref>` to
+the repository URL and replace `<ref>` with a published tag or commit.
+
+For a local trial, use a clean checkout containing `.kimi-plugin/plugin.json`
+and `skills/` at the root. Kimi copies local installations into its managed
+plugin directory. Reinstall after changing the source files.
 
 ```text
 /plugins install /absolute/path/to/jumpyspec
 ```
 
-Use `/plugins` to inspect, disable, or remove the installed plugin.
-Use the qualified name to invoke the story documentation skill.
+Run `/reload` and check `/plugins info jumpyspec` for the installed version
+and diagnostics. Use `/plugins` to inspect, disable, or remove the plugin.
+In a separate project, invoke the story documentation skill by its
+qualified name.
 
 ```text
 /skill:jumpyspec:project-story-docs
@@ -192,14 +204,26 @@ From your terminal:
 agy plugin install https://github.com/jumpaolo/jumpyspec
 ```
 
-For a local checkout:
+To check a local checkout before installing it, run:
+
+```sh
+agy plugin validate --json "/absolute/path/to/jumpyspec"
+```
+
+Look for `.antigravity-plugin/plugin.json` as the active manifest, nine
+skills, and no errors. In this repository, Antigravity can warn that it
+ignores the root `plugin.json` and `AGENTS.md`. The first file supports
+other agents and the second contains contributor instructions. Review
+any other warnings before installing.
 
 ```sh
 agy plugin install "/absolute/path/to/jumpyspec"
+agy plugin list --json
 ```
 
-Inspect it with `agy plugin list --json`. Use the App/TUI plugin manager
-for the management actions it offers. The CLI also supports
+Check the version and enabled state, then start a new session in a separate
+project. See [First use](../README.md#first-use) for an example.
+The CLI also supports
 `agy plugin disable jumpyspec` and `agy plugin uninstall jumpyspec`.
 
 ### Update Antigravity
@@ -209,30 +233,67 @@ checkout at the desired revision. Use `agy plugin list --json` to confirm
 that `jumpyspec` is enabled and check its version and path. In a new
 session, verify that the helper runs from that plugin directory. Check for
 same-named skills installed separately if the session selects another copy.
-See [Antigravity's plugin guide](https://antigravity.google/docs/cli/plugins/).
+See [Antigravity's plugin guide](https://antigravity.google/docs/plugins/?tab=cli)
+and [validation guidance for multi-tool repositories](https://antigravity.google/docs/build-plugins/).
 
 ## Grok Build
 
-From your terminal:
+The [Agents Window](https://docs.grok.com/build/agents-window/plugins#test-plugins-locally)
+uses the [Cursor local plugin folder](#cursor). The [Terminal UI](https://docs.grok.com/build/features/skills-plugins-marketplaces)
+has its own plugin manager and marketplace sources. The commands below
+apply to the terminal. Choose one installation method per profile.
+
+### Install directly in the terminal
+
+Review the source before using `--trust`. It allows Grok to install
+the plugin without another confirmation. JumpySpec includes skills
+and Python helpers, with no hooks, agents, or MCP servers.
 
 ```sh
 grok plugin install jumpaolo/jumpyspec --trust
 ```
 
-For a local checkout:
+To test an unpublished revision, validate and install a clean local
+checkout instead. Run these commands from outside the checkout.
 
 ```sh
+grok plugin validate "/absolute/path/to/jumpyspec"
 grok plugin install "/absolute/path/to/jumpyspec" --trust
 ```
 
-Grok requires explicit trust before installing a plugin, because plugins can
-run hooks, MCP servers, and skills. Without `--trust` a non-interactive
-install stops and asks you to re-run it. JumpySpec has no hooks, commands,
-agents, or MCP servers; `grok plugin validate` reports one skill directory.
+### Add the repository as a terminal marketplace
 
-Inspect the plugin with `grok plugin list` and `grok plugin details jumpyspec`.
-The list shows an installation name derived from the source, such as
-`jumpyspec-<hash>`; management commands use the plugin name `jumpyspec`:
+Once the default branch contains `.grok-plugin/marketplace.json`, you can
+add the repository as a source and browse it in `/marketplace`. Check
+the available entry before installing by name.
+
+```sh
+grok plugin marketplace add jumpaolo/jumpyspec
+grok plugin list --json --available
+grok plugin install jumpyspec --trust
+```
+
+The entry fetches the plugin from the GitHub repository's default
+branch. Its version is a display value. For a specific revision, use
+the direct install command with `jumpaolo/jumpyspec@<commit-sha>`
+and replace the placeholder with the full published commit ID.
+
+### Verify the terminal installation
+
+From a separate project, run:
+
+```sh
+grok plugin details jumpyspec
+grok inspect --json
+```
+
+Validation and plugin details count one skill directory. In the
+`skills` section of the inspection output, look for nine entries with
+`source.plugin_name` set to `jumpyspec`. A remote catalog entry can
+show zero skills before installation. Open `/skills` in a new session
+and try [Your first story](first-story.md) to check invocation.
+
+Use the plugin name for management commands:
 
 ```sh
 grok plugin disable jumpyspec
@@ -241,12 +302,18 @@ grok plugin uninstall jumpyspec
 
 ### Update Grok Build
 
-For a GitHub install, run `grok plugin update jumpyspec` and inspect the
-result with `grok plugin details jumpyspec`. For a local-path install,
-switch the linked checkout to the desired revision in place. Start a new
-session and check that the updated skill is available. The linked checkout
-must stay in place while the local plugin is installed. See the
-[Grok Build Terminal UI plugin guide](https://docs.grok.com/build/features/skills-plugins-marketplaces).
+For a GitHub install, run `grok plugin update jumpyspec` and check
+`grok plugin details jumpyspec`. For a local install, check whether
+the installed files reflect your changes. Grok Build 1.0.92 can keep a
+copy even when the update command reports a live link. To refresh that
+copy, preserve plugin data and reinstall from the desired checkout:
+
+```sh
+grok plugin uninstall jumpyspec --keep-data
+grok plugin install "/absolute/path/to/jumpyspec" --trust
+```
+
+Start a new session and repeat the verification above.
 
 ## OpenCode
 
@@ -274,20 +341,72 @@ JumpySpec skill folder and creates the story documents under `_docs/`.
 See [OpenCode's skills documentation](https://opencode.ai/docs/skills/) for
 skill discovery and precedence.
 
+### OpenCode HTTP catalog
+
+OpenCode 2.x can download all nine skills without a local checkout. Once
+the `v0.2.0` tag is published, add this URL to the `skills` array in
+`opencode.json`. Use a single JumpySpec source across your project and
+global settings to avoid duplicate skill IDs.
+
+```json
+{
+  "skills": ["https://raw.githubusercontent.com/jumpaolo/jumpyspec/v0.2.0/skills/"]
+}
+```
+
+Keep the trailing slash. OpenCode reads [the index](../skills/index.json)
+and downloads each skill's instructions, Python helpers, templates, and
+references from the same release. Review the release before running its
+helpers. See [OpenCode catalogs](https://opencode.ai/docs/skills/#catalogs)
+for the file layout and cache rules.
+
 ### Update OpenCode skills
 
-Point the `skills` entry at the new checkout or replace the copied JumpySpec
-folders. OpenCode reloads when a file it uses for configuration changes.
+For the HTTP catalog, replace the tag in the URL with the new release tag.
+OpenCode uses each skill's version in the index to refresh its cache.
+For a local install, point the `skills` entry at the new checkout or replace
+the copied JumpySpec folders. OpenCode reloads when a configuration file changes.
 After updating, open a fresh session and repeat the first-use check. If
 OpenCode still selects the old skill, restart it and check the helper path.
 To remove JumpySpec, delete its entry or copied folders from the scope you used.
 
 ## Kiro IDE
 
-Use a supported version of Kiro IDE. Open your target project, then click
-the Kiro icon in the left activity bar to find **Agent Steering & Skills**.
+Choose one installation method. Use a custom Power for all nine skills,
+or install standalone skills to control which ones are available in a
+workspace. Avoid installing the same skill through both methods.
+
+### Install the JumpySpec Power
+
+1. Open **Powers → Add Custom Power** in Kiro IDE.
+2. Choose the source.
+   - **Import power from a folder** — Select the root of a clean JumpySpec
+     checkout or extracted release containing `plugin.json` and `skills/`.
+     Use version 0.2.0 or later.
+   - **Import power from a repository URL** — Once 0.2.0 is on `main`, use
+     `https://github.com/jumpaolo/jumpyspec`. Kiro uses `main` for this URL.
+3. Review the source and click **Install**. Check **Installed** for
+   `jumpyspec`. The Power provides skills only and requires no MCP server.
+
+Open an empty sample workspace without standalone JumpySpec skills.
+In a new chat, mention the Power by name and try this request.
+
+> Use JumpySpec to create the story APP-DEMO-001 in English for a catalogue
+> text search. Show the Python helper path you used. Do not write app code.
+
+Check that Kiro activates the Power and uses its `project-story-docs`
+helper. Look for `_docs/APP-DEMO/APP-DEMO-001/00_overview.md` in the
+sample workspace.
+
+For a repository install, select **Check for updates** in the Powers panel
+and then **Install updates** when available. For a local copy, import the
+new checkout after uninstalling the old Power. Select **Uninstall** to
+remove it. See [Kiro's Power installation guide](https://kiro.dev/docs/powers/installation/).
 
 ### Import from GitHub
+
+For standalone skills, open your project and select the Kiro icon in the
+activity bar.
 
 1. In **Agent Steering & Skills**, click **+**, choose **Import a skill**,
    and select **Import skill from a repository URL**. Kiro IDE 1.5.49 also
@@ -324,7 +443,7 @@ in a parent directory where `jumpyspec-release` and `catalogue-demo` are new.
 ```sh
 git clone --branch v0.1.1 --depth 1 https://github.com/jumpaolo/jumpyspec.git jumpyspec-release
 mkdir -p catalogue-demo/.kiro/skills
-cp -R jumpyspec-release/skills/. catalogue-demo/.kiro/skills/
+cp -R jumpyspec-release/skills/project-* catalogue-demo/.kiro/skills/
 ```
 
 **Windows PowerShell**
@@ -332,7 +451,7 @@ cp -R jumpyspec-release/skills/. catalogue-demo/.kiro/skills/
 ```powershell
 git clone --branch v0.1.1 --depth 1 https://github.com/jumpaolo/jumpyspec.git jumpyspec-release
 New-Item -ItemType Directory -Path 'catalogue-demo/.kiro/skills' -Force | Out-Null
-Copy-Item -Path 'jumpyspec-release/skills/*' -Destination 'catalogue-demo/.kiro/skills' -Recurse
+Copy-Item -Path 'jumpyspec-release/skills/project-*' -Destination 'catalogue-demo/.kiro/skills' -Recurse
 ```
 
 Open `catalogue-demo` in Kiro. To try the whole workflow, continue with
@@ -445,8 +564,13 @@ The OpenCode contributor tested both a project `skills` entry and a project
 2026 (Python 3.14.4). OpenCode discovered all nine skills and ran the story
 documentation helper, which created the expected files for `APP-DEMO-001`.
 The reported reload covers the project configuration. Reload after replacing
-copied folders, global configuration, and Windows and macOS trials remain to
-be verified.
+copied folders and local checkout trials on Windows and macOS remain unverified.
+
+On macOS 26.6.2 arm64, OpenCode 2.6.6 discovered all nine skills through
+a local HTTP catalog in an isolated global configuration. All 53 downloaded
+files matched the source. Running the cached helpers directly with Python
+3.12.11 created a sample story and updated its planning registry. This trial
+did not exercise chat invocation or downloads from a public release.
 
 Claude Code was also installed from the GitHub repository through a Git
 marketplace. On macOS, Antigravity CLI 1.5.25 was checked with the GitHub
@@ -457,6 +581,9 @@ In December 2026, the Git marketplace update commands reported JumpySpec
 `0.1.1` installed and enabled in Codex and Claude Code. This check covered
 the installed version. Skill invocation in a new session after that update
 remains to be verified.
+
+The Kiro trials below cover standalone skills. Custom Power activation
+in the IDE remains to be verified.
 
 Kiro IDE 1.6.32 listed the copied skills under **Workspace** on macOS 26.6.2
 arm64 (December 2026). In that workspace, invoking `project-story-docs`

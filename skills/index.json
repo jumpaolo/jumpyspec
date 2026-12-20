@@ -1,0 +1,111 @@
+{
+  "skills": [
+    {
+      "name": "project-archive",
+      "version": "0.2.0",
+      "files": [
+        "SKILL.md",
+        "references/issue-archive-reference.md"
+      ]
+    },
+    {
+      "name": "project-changelog",
+      "version": "0.2.0",
+      "files": [
+        "SKILL.md",
+        "scripts/detect_changelog_format.py"
+      ]
+    },
+    {
+      "name": "project-commit-helper",
+      "version": "0.2.0",
+      "files": [
+        "SKILL.md",
+        "references/commit-helper-reference.md",
+        "scripts/build_commit_command.py"
+      ]
+    },
+    {
+      "name": "project-issue-tracker",
+      "version": "0.2.0",
+      "files": [
+        "SKILL.md",
+        "assets/document_contract.json",
+        "assets/templates.json",
+        "references/document-contract.md",
+        "references/issue-tracker-reference.md",
+        "scripts/document_contract.py",
+        "scripts/issue_status.py",
+        "scripts/issue_templates.py",
+        "scripts/scaffold_issues.py",
+        "scripts/update_issue_status.py"
+      ]
+    },
+    {
+      "name": "project-reopen",
+      "version": "0.2.0",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "project-story-delivery",
+      "version": "0.2.0",
+      "files": [
+        "SKILL.md",
+        "assets/document_contract.json",
+        "references/document-contract.md",
+        "references/story-delivery-reference.md",
+        "scripts/document_contract.py",
+        "scripts/update_tasklist_status.py"
+      ]
+    },
+    {
+      "name": "project-story-docs",
+      "version": "0.2.0",
+      "files": [
+        "SKILL.md",
+        "assets/document_contract.json",
+        "assets/templates.json",
+        "references/document-contract.md",
+        "references/story-docs-reference.md",
+        "scripts/document_contract.py",
+        "scripts/scaffold_story_docs.py",
+        "scripts/story_templates.py"
+      ]
+    },
+    {
+      "name": "project-story-planning",
+      "version": "0.2.0",
+      "files": [
+        "SKILL.md",
+        "assets/document_contract.json",
+        "assets/templates.json",
+        "references/document-contract.md",
+        "references/execution-plan-reference.md",
+        "references/story-planning-reference.md",
+        "scripts/document_contract.py",
+        "scripts/manage_execution_plan.py",
+        "scripts/planning_templates.py",
+        "scripts/update_planning.py"
+      ]
+    },
+    {
+      "name": "project-tech-debt",
+      "version": "0.2.0",
+      "files": [
+        "SKILL.md",
+        "assets/document_contract.json",
+        "assets/templates.json",
+        "references/document-contract.md",
+        "references/examples/en/TD-0001.md",
+        "references/examples/it/TD-0001.md",
+        "references/tech-debt-reference.md",
+        "scripts/debt_templates.py",
+        "scripts/document_contract.py",
+        "scripts/preview_debt_options_migration.py",
+        "scripts/scaffold_tech_debt.py"
+      ]
+    }
+  ]
+}

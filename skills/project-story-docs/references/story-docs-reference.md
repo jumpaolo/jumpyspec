@@ -96,13 +96,16 @@ List implementable phases and tasks with traceable dependencies:
 | [ ] | F01T01 | Task description | - | - |
 ~~~
 
-Supported dependency forms:
+For a new `Depends On` cell, use `-` or list distinct references separated
+by a comma and a space. Square brackets around the entire list are optional.
+Use a story code, a task or phase qualified by a story code, or a local task
+or phase code. For example, `[APP-DEMO-002, APP-DEMO-002.F01T02,
+APP-DEMO-0042.F02, F01T01, F03]` combines all five forms. The brackets are
+also optional for a single reference such as `F01T01`.
 
-- Whole stories: `[APP-DEMO-002, APP-DEMO-003]`.
-- Another story's phase: `[APP-DEMO-002.F02]`.
-- Another story's task: `[APP-DEMO-002.F01T02]`.
-- Local phases: `[F01, F02]`.
-- Local tasks: `[F01T01, F02T03]`.
+`[F01T01; F03]` and `F01T01 after review` are outside the format for new
+cells. Write the explanation in the task description and use `F01T01` in
+the dependency cell. See the [dependency contract](document-contract.md#story-and-task-dependencies).
 
 ### 03_decision.md
 

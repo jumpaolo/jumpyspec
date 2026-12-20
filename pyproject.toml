@@ -1,6 +1,6 @@
 [project]
 name = "jumpyspec"
-version = "0.1.3"
+version = "0.2.0"
 description = "Reusable agent skills for project documentation, planning, delivery, issue tracking, technical debt, commits, and changelogs."
 license = "MIT"
 readme = "README.md"
@@ -13,8 +13,29 @@ Repository = "https://github.com/jumpaolo/jumpyspec"
 
 [tool.jumpyspec]
 display-name = "JumpySpec"
-short-description = "Project documentation, planning, and delivery skills."
 publisher = "jumpaolo"
+
+[tool.jumpyspec.listing]
+tagline = "Pick up where you left off"
+summary = "Turn ideas into structured plans with Spec-Driven Development. Track progress, capture decisions, and pick up where you left off."
+long-description = """\
+Every great project starts with an idea. JumpySpec helps you turn that idea into a clear plan and follow it through to completion.
+
+Define what you want to achieve, clarify requirements, and break your project into stories, phases, and actionable tasks. Track progress, document decisions, and adapt your plan as your project evolves.
+
+Built around the principles of Spec-Driven Development (SDD), JumpySpec brings structure to everything from building software to planning a video or tackling a complex repair.
+
+Starting a new chat? Switching AI agents? Just ask “Where were we?” and pick up right where you left off.
+
+Your project knowledge stays with you, stored in human-readable Markdown files alongside your work."""
+category = "Productivity"
+keywords = ["spec-driven-development", "project-planning", "task-tracking", "markdown"]
+icon = "./assets/jumpyspec.svg"
+default-prompts = [
+    "Use JumpySpec to create a story for a short video from idea to final edit. First ask for the project code, language and brief.",
+    "Use JumpySpec to create a story for a to-do app with due dates. First ask for the project code, language and brief. No coding.",
+    "Use JumpySpec to pick up where I left off. What’s done, what’s blocked, and what should I tackle next?",
+]
 
 [dependency-groups]
 dev = [
