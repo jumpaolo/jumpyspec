@@ -342,10 +342,31 @@ JumpySpec skill folder and creates the story documents under `_docs/`.
 See [OpenCode's skills documentation](https://opencode.ai/docs/skills/) for
 skill discovery and precedence.
 
+### OpenCode HTTP catalog
+
+OpenCode 2.x can download all nine skills without a local checkout. Once
+the `v0.2.0` tag is published, add this URL to the `skills` array in
+`opencode.json`. Use a single JumpySpec source across your project and
+global settings to avoid duplicate skill IDs.
+
+```json
+{
+  "skills": ["https://raw.githubusercontent.com/jumpaolo/jumpyspec/v0.2.0/skills/"]
+}
+```
+
+Keep the trailing slash. OpenCode reads [the index](../skills/index.json)
+and downloads each skill's instructions, Python helpers, templates, and
+references from the same release. Review the release before running its
+helpers. See [OpenCode catalogs](https://opencode.ai/docs/skills/#catalogs)
+for the file layout and cache rules.
+
 ### Update OpenCode skills
 
-Point the `skills` entry at the new checkout or replace the copied JumpySpec
-folders. OpenCode reloads when a file it uses for configuration changes.
+For the HTTP catalog, replace the tag in the URL with the new release tag.
+OpenCode uses each skill's version in the index to refresh its cache.
+For a local install, point the `skills` entry at the new checkout or replace
+the copied JumpySpec folders. OpenCode reloads when a configuration file changes.
 After updating, open a fresh session and repeat the first-use check. If
 OpenCode still selects the old skill, restart it and check the helper path.
 To remove JumpySpec, delete its entry or copied folders from the scope you used.
@@ -513,8 +534,13 @@ The OpenCode contributor tested both a project `skills` entry and a project
 2026 (Python 3.14.4). OpenCode discovered all nine skills and ran the story
 documentation helper, which created the expected files for `APP-DEMO-001`.
 The reported reload covers the project configuration. Reload after replacing
-copied folders, global configuration, and Windows and macOS trials remain to
-be verified.
+copied folders and local checkout trials on Windows and macOS remain unverified.
+
+On macOS 26.6.2 arm64, OpenCode 2.6.6 discovered all nine skills through
+a local HTTP catalog in an isolated global configuration. All 53 downloaded
+files matched the source. Running the cached helpers directly with Python
+3.12.11 created a sample story and updated its planning registry. This trial
+did not exercise chat invocation or downloads from a public release.
 
 Claude Code was also installed from the GitHub repository through a Git
 marketplace. On macOS, Antigravity CLI 1.5.25 was checked with the GitHub

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate native plugin manifests/catalogs from pyproject.toml; never install a plugin."""
+"""Generate provider manifests and catalogs from pyproject.toml and the skill tree."""
 from __future__ import annotations
 
 import argparse
@@ -18,6 +18,7 @@ OUTPUTS = (
     ".agents/plugins/marketplace.json",
     ".claude-plugin/marketplace.json",
     ".grok-plugin/marketplace.json",
+    "skills/index.json",
 )
 
 
@@ -97,6 +98,38 @@ def listing_description(listing: dict) -> str:
     return tagline + separator + summary
 
 
+def opencode_catalog(project_root: Path, version: str) -> dict:
+    """List the relative files OpenCode downloads for each skill."""
+    root = project_root / "skills"
+    entries = []
+    if root.is_symlink() or root.is_junction():
+        raise ValueError(f"Linked skill root: {root}")
+    for skill in sorted(root.glob("project-*")):
+        if not skill.is_dir():
+            continue
+        if skill.is_symlink() or skill.is_junction() or not re.fullmatch(r"project-[a-z0-9]+(?:-[a-z0-9]+)*", skill.name):
+            raise ValueError(f"Invalid skill directory: {skill}")
+        entry = skill / "SKILL.md"
+        if not entry.is_file() or entry.is_symlink():
+            raise ValueError(f"Missing or linked skill entry: {entry}")
+        files = []
+        for folder, suffix in (("assets", ".json"), ("references", ".md"), ("scripts", ".py")):
+            source = skill / folder
+            if source.is_symlink() or source.is_junction():
+                raise ValueError(f"Linked skill resource directory: {source}")
+            for path in source.rglob(f"*{suffix}"):
+                relative = path.relative_to(skill).as_posix()
+                if not re.fullmatch(r"(?:[A-Za-z0-9_-]+/)+[A-Za-z0-9_-]+" + re.escape(suffix), relative):
+                    continue
+                if not path.is_file() or path.resolve() != path:
+                    raise ValueError(f"Invalid skill resource: {path}")
+                files.append(relative)
+        entries.append({"name": skill.name, "version": version, "files": ["SKILL.md", *sorted(files)]})
+    if not entries:
+        raise ValueError("No project skills found")
+    return {"skills": entries}
+
+
 def documents(project_root: Path) -> dict[str, dict]:
     common, settings = metadata(project_root)
     display_name = settings["display-name"]
@@ -160,7 +193,8 @@ def documents(project_root: Path) -> dict[str, dict]:
         "name": common["name"], "description": description,
         "owner": common["author"], "plugins": [grok_entry],
     }
-    outputs = (portable, claude, kimi, antigravity, codex_marketplace, claude_marketplace, grok_marketplace)
+    outputs = (portable, claude, kimi, antigravity, codex_marketplace, claude_marketplace, grok_marketplace,
+               opencode_catalog(project_root, common["version"]))
     return dict(zip(OUTPUTS, outputs, strict=True))
 
 
