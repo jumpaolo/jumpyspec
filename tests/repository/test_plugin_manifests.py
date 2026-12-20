@@ -89,7 +89,32 @@ class PluginManifestTest(unittest.TestCase):
         self.assertTrue(512 <= width <= 2048)
         self.assertTrue(data.endswith(bytes.fromhex("00000000 49454e44 ae426082")))
 
-    def test_shared_tagline_reaches_codex_kimi_and_both_claude_files(self):
+    def test_antigravity_marketplace_listing(self):
+        manifest = json.loads((ROOT / ".antigravity-plugin/plugin.json").read_text(encoding="utf-8"))
+        source = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["tool"]["jumpyspec"]
+        listing = source["listing"]
+        self.assertEqual(manifest["$schema"], "https://antigravity.google/schemas/v1/plugin.json")
+        self.assertEqual(manifest["displayName"], source["display-name"])
+        self.assertEqual(manifest["author"]["name"], source["publisher"])
+        self.assertEqual(manifest["suggestedPrompts"], listing["default-prompts"])
+        self.assertEqual(manifest["keywords"], listing["keywords"])
+        self.assertEqual(manifest["logo"], listing["icon"])
+        logo = ET.parse(ROOT / manifest["logo"]).getroot()
+        _, _, width, height = map(float, logo.attrib["viewBox"].split())
+        self.assertEqual(width, height)
+        self.assertGreaterEqual(width, 128)
+        self.assertNotIn("skills", manifest)  # The default skills/ folder is already loaded.
+
+    def test_optional_keywords_only_affect_antigravity(self):
+        self.success(self.run_cli())
+        before = self.snapshot()
+        self.write_listing(keywords=None)
+        self.success(self.run_cli())
+        after = self.snapshot()
+        self.assertEqual({name for name in after if after[name] != before[name]}, {".antigravity-plugin/plugin.json"})
+        self.assertNotIn("keywords", json.loads(after[".antigravity-plugin/plugin.json"][0]))
+
+    def test_shared_tagline_reaches_all_listing_descriptions(self):
         self.success(self.run_cli())
         before = self.snapshot()
         self.write_listing(tagline="Where were we?", summary="Resume your project.")
@@ -97,7 +122,7 @@ class PluginManifestTest(unittest.TestCase):
         after = self.snapshot()
         manifest, catalog = ".claude-plugin/plugin.json", ".claude-plugin/marketplace.json"
         self.assertEqual({name for name in after if after[name] != before[name]},
-                         {"plugin.json", ".kimi-plugin/plugin.json", manifest, catalog})
+                         {*MANIFESTS, catalog})
         portable = json.loads(after["plugin.json"][0])
         interface = portable["extensions"]["com.openai"]["interface"]
         self.assertEqual(interface["shortDescription"], "Where were we?")
@@ -106,6 +131,7 @@ class PluginManifestTest(unittest.TestCase):
         kimi = json.loads(after[".kimi-plugin/plugin.json"][0])
         self.assertEqual(kimi["description"], description)
         self.assertEqual(kimi["interface"]["shortDescription"], "Where were we?")
+        self.assertEqual(json.loads(after[".antigravity-plugin/plugin.json"][0])["description"], description)
         self.assertEqual(json.loads(after[manifest][0])["description"], description)
         listing = json.loads(after[catalog][0])
         self.assertEqual(listing["description"], description)
@@ -115,8 +141,7 @@ class PluginManifestTest(unittest.TestCase):
         summary = "Plan a project and pick up where you left off."
         self.write_listing(tagline="Pick up where you left off", summary=summary)
         self.success(self.run_cli())
-        for path in ("plugin.json", ".kimi-plugin/plugin.json", ".claude-plugin/plugin.json",
-                     ".claude-plugin/marketplace.json"):
+        for path in (*MANIFESTS, ".claude-plugin/marketplace.json"):
             manifest = json.loads((self.output / path).read_text(encoding="utf-8"))
             self.assertEqual(manifest["description"], summary, path)
             if "plugins" in manifest:
@@ -128,23 +153,22 @@ class PluginManifestTest(unittest.TestCase):
         manifest = json.loads((self.output / "plugin.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["description"], "Plan. Planning projects with your team.")
 
-    def test_listing_summary_changes_only_portable_claude_and_kimi_descriptions(self):
+    def test_listing_summary_changes_only_listing_descriptions(self):
         self.success(self.run_cli())
         before = self.snapshot()
         self.write_listing(summary="Resume your project.")
         self.success(self.run_cli())
         after = self.snapshot()
         self.assertEqual({name for name in after if after[name] != before[name]},
-                         {"plugin.json", ".claude-plugin/plugin.json", ".claude-plugin/marketplace.json",
-                          ".kimi-plugin/plugin.json"})
+                         {*MANIFESTS, ".claude-plugin/marketplace.json"})
         manifest = json.loads(after[".claude-plugin/plugin.json"][0])
         self.assertEqual(manifest["description"], "Pick up where you left off. Resume your project.")
-        for path in ("plugin.json", ".kimi-plugin/plugin.json"):
+        for path in MANIFESTS:
             expected = json.loads(before[path][0])
             expected["description"] = manifest["description"]
             self.assertEqual(json.loads(after[path][0]), expected)
 
-    def test_shared_long_description_and_codex_only_prompts_at_directory_limits(self):
+    def test_shared_long_description_and_prompts_at_directory_limits(self):
         self.success(self.run_cli())
         before = self.snapshot()
         copy = {"long-description": "x" * 4000, "default-prompts": ["p" * 128]}
@@ -152,7 +176,10 @@ class PluginManifestTest(unittest.TestCase):
         self.success(self.run_cli())
         after = self.snapshot()
         self.assertEqual({name for name in after if after[name] != before[name]},
-                         {"plugin.json", ".kimi-plugin/plugin.json"})
+                         {"plugin.json", ".kimi-plugin/plugin.json", ".antigravity-plugin/plugin.json"})
+        expected = json.loads(before[".antigravity-plugin/plugin.json"][0])
+        expected["suggestedPrompts"] = copy["default-prompts"]
+        self.assertEqual(json.loads(after[".antigravity-plugin/plugin.json"][0]), expected)
         expected = json.loads(before[".kimi-plugin/plugin.json"][0])
         expected["interface"]["longDescription"] = copy["long-description"]
         self.assertEqual(json.loads(after[".kimi-plugin/plugin.json"][0]), expected)
@@ -176,6 +203,7 @@ class PluginManifestTest(unittest.TestCase):
             "summary": [None, " ", "First\nSecond", 42],
             "long-description": [None, " ", "x" * 4001],
             "category": [None, ""],
+            "keywords": ["planning", [" "], ["Planning"], [42]],
             "default-prompts": [None, [], [" "], ["a", "b", "c", "d"], ["repeat", "repeat"],
                                 ["p" * 129], ["two\nlines"], ["@example"], "one"],
             "icon": [None, "/tmp/image.svg", "./assets/../image.svg", "./assets/file.txt"],

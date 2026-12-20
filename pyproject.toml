@@ -29,6 +29,7 @@ Starting a new chat? Switching AI agents? Just ask “Where were we?” and pick
 
 Your project knowledge stays with you, stored in human-readable Markdown files alongside your work."""
 category = "Productivity"
+keywords = ["spec-driven-development", "project-planning", "task-tracking", "markdown"]
 icon = "./assets/jumpyspec.svg"
 default-prompts = [
     "Use JumpySpec to create a story for a short video from idea to final edit. First ask for the project code, language and brief.",

@@ -21,6 +21,8 @@ The format follows Keep a Changelog and the project uses Semantic Versioning.
   with Git on macOS, Linux and Windows.
 - The Kimi Code plugin now includes the shared project summary, a longer
   description with examples, the publisher name and the project website.
+- The Antigravity plugin now includes the JumpySpec logo, shared project
+  summary, three suggested prompts, and search keywords.
 
 ### Fixed
 

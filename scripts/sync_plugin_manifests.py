@@ -122,10 +122,18 @@ def documents(project_root: Path) -> dict[str, dict]:
             "websiteURL": common["homepage"],
         },
     }
+    keywords = listing.get("keywords", [])
+    if not isinstance(keywords, list) or not all(
+        isinstance(word, str) and word.strip() and word == word.lower() for word in keywords
+    ):
+        raise ValueError("Listing keywords must be a list of non-empty lowercase search terms")
     antigravity = {
         "$schema": "https://antigravity.google/schemas/v1/plugin.json",
-        **common, "displayName": display_name,
+        **common, "displayName": display_name, "description": description,
+        "logo": listing["icon"], "suggestedPrompts": listing["default-prompts"],
     }
+    if keywords:
+        antigravity["keywords"] = keywords
     codex_marketplace = {
         "name": common["name"], "interface": {"displayName": display_name},
         "plugins": [{

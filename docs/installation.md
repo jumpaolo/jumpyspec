@@ -205,14 +205,26 @@ From your terminal:
 agy plugin install https://github.com/jumpaolo/jumpyspec
 ```
 
-For a local checkout:
+To check a local checkout before installing it, run:
+
+```sh
+agy plugin validate --json "/absolute/path/to/jumpyspec"
+```
+
+Look for `.antigravity-plugin/plugin.json` as the active manifest, nine
+skills, and no errors. In this repository, Antigravity can warn that it
+ignores the root `plugin.json` and `AGENTS.md`. The first file supports
+other agents and the second contains contributor instructions. Review
+any other warnings before installing.
 
 ```sh
 agy plugin install "/absolute/path/to/jumpyspec"
+agy plugin list --json
 ```
 
-Inspect it with `agy plugin list --json`. Use the App/TUI plugin manager
-for the management actions it offers. The CLI also supports
+Check the version and enabled state, then start a new session in a separate
+project. See [First use](../README.md#first-use) for an example.
+The CLI also supports
 `agy plugin disable jumpyspec` and `agy plugin uninstall jumpyspec`.
 
 ### Update Antigravity
@@ -222,7 +234,8 @@ checkout at the desired revision. Use `agy plugin list --json` to confirm
 that `jumpyspec` is enabled and check its version and path. In a new
 session, verify that the helper runs from that plugin directory. Check for
 same-named skills installed separately if the session selects another copy.
-See [Antigravity's plugin guide](https://antigravity.google/docs/cli/plugins/).
+See [Antigravity's plugin guide](https://antigravity.google/docs/plugins/?tab=cli)
+and [validation guidance for multi-tool repositories](https://antigravity.google/docs/build-plugins/).
 
 ## Grok Build
 
