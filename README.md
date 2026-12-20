@@ -84,8 +84,9 @@ Run in your terminal:
 agy plugin install https://github.com/jumpaolo/jumpyspec
 ```
 
-Check the installation with `agy plugin list --json` and start a new session
-where required. See [Antigravity setup and management](docs/installation.md#antigravity).
+Check that `agy plugin list --json` shows JumpySpec as enabled. Start a new
+session in your project and try one of the three suggested prompts.
+See [Antigravity setup and validation](docs/installation.md#antigravity).
 
 ### Grok Build
 
