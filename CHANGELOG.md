@@ -16,6 +16,9 @@ The format follows Keep a Changelog and the project uses Semantic Versioning.
   request a feature.
 - The Claude Code plugin includes the JumpySpec icon and a description of how
   to plan a project and resume it in a new chat.
+- Cursor and other Agent Plugins clients now use the same project summary
+  as Claude Code. The Cursor setup guide covers exporting tracked files
+  with Git on macOS, Linux and Windows.
 
 ### Fixed
 

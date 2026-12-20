@@ -52,15 +52,15 @@ See [Claude Code setup and management](docs/installation.md#claude-code).
 
 ### Cursor
 
-Use Cursor's local plugins folder. Clone the repository, then copy it
-without its `.git` folder:
+From a clean clone, export the tracked files to an empty local plugin
+folder. Run this in the repository root using a shell or PowerShell.
 
 ```sh
-rsync -a --exclude .git "/absolute/path/to/jumpyspec/" ~/.cursor/plugins/local/jumpyspec/
+git checkout-index --all --prefix="$HOME/.cursor/plugins/local/jumpyspec/"
 ```
 
-Restart Cursor and check that JumpySpec appears as a local plugin. A current
-client with Agent Plugins support is required.
+Reload the Cursor window and look for JumpySpec and its nine skills in
+Customize. A current client with Agent Plugins support is required.
 
 See [Cursor setup and limitations](docs/installation.md#cursor).
 
