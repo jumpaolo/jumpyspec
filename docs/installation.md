@@ -1,9 +1,8 @@
 # Installation and local use
 
 JumpySpec contains nine reusable skills. It ships native plugin manifests for
-the hosts that support them; OpenCode and Kiro IDE work from the skill folders
-themselves. The plugin name and repository marketplace name are both
-`jumpyspec`.
+the hosts that support them and an HTTP catalog for OpenCode. The plugin
+name and repository marketplace name are both `jumpyspec`.
 
 This guide covers installation from GitHub and local checkouts. Use a
 revision containing `plugin.json`, `skills/`, and the provider manifests
@@ -373,10 +372,41 @@ To remove JumpySpec, delete its entry or copied folders from the scope you used.
 
 ## Kiro IDE
 
-Use a supported version of Kiro IDE. Open your target project, then click
-the Kiro icon in the left activity bar to find **Agent Steering & Skills**.
+Choose one installation method. Use a custom Power for all nine skills,
+or install standalone skills to control which ones are available in a
+workspace. Avoid installing the same skill through both methods.
+
+### Install the JumpySpec Power
+
+1. Open **Powers → Add Custom Power** in Kiro IDE.
+2. Choose the source.
+   - **Import power from a folder** — Select the root of a clean JumpySpec
+     checkout or extracted release containing `plugin.json` and `skills/`.
+     Use version 0.2.0 or later.
+   - **Import power from a repository URL** — Once 0.2.0 is on `main`, use
+     `https://github.com/jumpaolo/jumpyspec`. Kiro uses `main` for this URL.
+3. Review the source and click **Install**. Check **Installed** for
+   `jumpyspec`. The Power provides skills only and requires no MCP server.
+
+Open an empty sample workspace without standalone JumpySpec skills.
+In a new chat, mention the Power by name and try this request.
+
+> Use JumpySpec to create the story APP-DEMO-001 in English for a catalogue
+> text search. Show the Python helper path you used. Do not write app code.
+
+Check that Kiro activates the Power and uses its `project-story-docs`
+helper. Look for `_docs/APP-DEMO/APP-DEMO-001/00_overview.md` in the
+sample workspace.
+
+For a repository install, select **Check for updates** in the Powers panel
+and then **Install updates** when available. For a local copy, import the
+new checkout after uninstalling the old Power. Select **Uninstall** to
+remove it. See [Kiro's Power installation guide](https://kiro.dev/docs/powers/installation/).
 
 ### Import from GitHub
+
+For standalone skills, open your project and select the Kiro icon in the
+activity bar.
 
 1. In **Agent Steering & Skills**, click **+**, choose **Import a skill**,
    and select **Import skill from a repository URL**. Kiro IDE 1.5.49 also
@@ -413,7 +443,7 @@ in a parent directory where `jumpyspec-release` and `catalogue-demo` are new.
 ```sh
 git clone --branch v0.1.1 --depth 1 https://github.com/jumpaolo/jumpyspec.git jumpyspec-release
 mkdir -p catalogue-demo/.kiro/skills
-cp -R jumpyspec-release/skills/. catalogue-demo/.kiro/skills/
+cp -R jumpyspec-release/skills/project-* catalogue-demo/.kiro/skills/
 ```
 
 **Windows PowerShell**
@@ -421,7 +451,7 @@ cp -R jumpyspec-release/skills/. catalogue-demo/.kiro/skills/
 ```powershell
 git clone --branch v0.1.1 --depth 1 https://github.com/jumpaolo/jumpyspec.git jumpyspec-release
 New-Item -ItemType Directory -Path 'catalogue-demo/.kiro/skills' -Force | Out-Null
-Copy-Item -Path 'jumpyspec-release/skills/*' -Destination 'catalogue-demo/.kiro/skills' -Recurse
+Copy-Item -Path 'jumpyspec-release/skills/project-*' -Destination 'catalogue-demo/.kiro/skills' -Recurse
 ```
 
 Open `catalogue-demo` in Kiro. To try the whole workflow, continue with
@@ -551,6 +581,9 @@ In December 2026, the Git marketplace update commands reported JumpySpec
 `0.1.1` installed and enabled in Codex and Claude Code. This check covered
 the installed version. Skill invocation in a new session after that update
 remains to be verified.
+
+The Kiro trials below cover standalone skills. Custom Power activation
+in the IDE remains to be verified.
 
 Kiro IDE 1.6.32 listed the copied skills under **Workspace** on macOS 26.6.2
 arm64 (December 2026). In that workspace, invoking `project-story-docs`

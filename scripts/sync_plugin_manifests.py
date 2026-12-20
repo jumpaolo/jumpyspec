@@ -140,6 +140,8 @@ def documents(project_root: Path) -> dict[str, dict]:
         "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
         **common,
         "description": description,
+        # Kiro uses these keywords for activation. Avoid broad search terms like "markdown".
+        "keywords": [common["name"]],
         "extensions": {"com.openai": {"interface": interface}},
     }
     claude = {**common, "description": description}
