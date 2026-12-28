@@ -291,7 +291,10 @@ def _record_block(text: str, record: str, kind: str) -> tuple[int, int] | None:
     heading = _tagged(text, "entry", f"{kind}.{record}", r"^## [^\r\n]+\r?$")
     if heading is None:
         return None
-    following = re.compile(r"(?m)^(?:<!-- jumpyspec:entry |## )").search(mask_code(text), heading.end())
+    # A timestamp immediately before an entry belongs to that next record.
+    following = re.compile(
+        r"(?m)^(?:## |(?:<!-- \d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} -->[ \t]*\r?\n)?<!-- jumpyspec:entry )"
+    ).search(mask_code(text), heading.end())
     return heading.end(), following.start() if following else len(text)
 
 

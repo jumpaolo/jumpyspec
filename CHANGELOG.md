@@ -6,6 +6,15 @@ The format follows Keep a Changelog and the project uses Semantic Versioning.
 
 ## [Unreleased]
 
+### Added
+
+- Story authors can append a complete, numbered decision from a UTF-8 JSON
+  file while preserving the existing decision log.
+
+### Fixed
+
+- Reading a decision’s impact no longer includes the next decision’s timestamp.
+
 ## [0.2.0] - 2026-12-21
 
 ### Changed

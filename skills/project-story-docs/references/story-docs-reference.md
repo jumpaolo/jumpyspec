@@ -109,7 +109,35 @@ the dependency cell. See the [dependency contract](document-contract.md#story-an
 
 ### 03_decision.md
 
-Record business, architecture, or development decisions. Each actual decision is a record identified by its code (`D01`, `D02`, ...), unique in the file and never renumbered:
+Record business, architecture, or development decisions. Each actual decision has a unique code (`D01`, `D02`, ...). Keep existing codes stable.
+
+#### Adding a decision
+
+Once the choice is confirmed, prepare a temporary UTF-8 JSON file outside the story. Set `decision_file` to its absolute path. The file contains exactly five non-empty strings. For example, a product owner might choose how to order search results.
+
+~~~json
+{
+  "title": "Sort matching titles alphabetically",
+  "decided_by": "PO",
+  "context": "Two books can have the same title.\n\nSearch results need a stable order.",
+  "choice": "Sort by `title`, then by `catalogue_id`.",
+  "impact": "Repeated searches use the same order across pages."
+}
+~~~
+
+~~~bash
+python3 "$skill_dir/scripts/add_decision.py" APP-DEMO-001 --project-root "$project_root" --input "$decision_file"
+~~~
+
+Use `--docs-root` for an area layout, just as for the scaffold. Keep `title` and `decided_by` on one line each. Use JSON string escapes such as `\n` for line breaks in the three Markdown bodies. Use `####` or deeper for nested headings. Put sample document markers and higher-level headings inside closed fenced code blocks.
+
+The script requires the story's existing `03_decision.md` with its v1 schema, file and story metadata. It adds `D01` to an empty log or increments the highest record number, skipping gaps and ignoring fenced examples. It prints the assigned code. Use that code for references. The JSON is temporary and the Markdown log remains the record of the choice.
+
+The command refuses invalid input and unsafe numbering, including a decision identifier found only on a field or section. It leaves existing records intact. If another writer holds the log, wait for that writer to finish and check whether the choice has already been recorded before retrying. A successful append makes no assessment of the completeness of older decisions.
+
+#### Record format
+
+The script supplies the timestamp, code, initial state and markers. An example fifth decision follows.
 
 ~~~markdown
 <!-- YYYY-MM-DD HH:MM:SS -->
@@ -135,7 +163,7 @@ Record business, architecture, or development decisions. Each actual decision is
 ~~~
 
 - Start each decision with its date comment and record marker, then a short title after the number.
-- `State` is `[active] - Active`, `[superseded] - Superseded by D12` (naming the decision that replaces it), or `[revoked] - Revoked`; keep the key in English and write the label in the document language. When a new decision replaces an earlier one, update the earlier decision's state; keep its text as history.
+- `State` is `[active] - Active`, `[superseded] - Superseded by D12` (naming the decision that replaces it), or `[revoked] - Revoked`. Generated labels follow the English template. When translating labels, keep the keys unchanged. When a new decision replaces an earlier one, update the earlier state separately and keep its text as history.
 - `Decided by` names who took the decision: a role such as `PO` or the agent (for example `Claude` or `Codex`). It can differ from the file `author`. Never write personal names or e-mail addresses.
 - Choices between alternatives belong to the product owner: present the options with a recommendation and record the answer as `Decided by: PO`. An agent records a decision as its own only when the product owner explicitly delegated that choice.
 - Mark the Context, Decision, and Impact subsections with the record code. Other subsections are allowed without markers.

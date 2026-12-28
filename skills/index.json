@@ -69,6 +69,7 @@
         "assets/templates.json",
         "references/document-contract.md",
         "references/story-docs-reference.md",
+        "scripts/add_decision.py",
         "scripts/document_contract.py",
         "scripts/scaffold_story_docs.py",
         "scripts/story_templates.py"

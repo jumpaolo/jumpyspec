@@ -94,6 +94,14 @@ class DecisionRecordsTest(unittest.TestCase):
         self.assertEqual(document_contract.decision_state("[active] - Active"), ("active", None))
         self.assertEqual(document_contract.decision_state("[revoked] - Revocata"), ("revoked", None))
 
+    def test_next_timestamp_is_not_part_of_the_previous_section(self) -> None:
+        body = "Freie Notiz.\n\n<!-- 2026-01-01 11:00:00 -->\nNotiz."
+        text = LOG.replace("### Notizen\n\nFreie Notiz.", body)
+        for newline in ("\n", "\r\n"):
+            with self.subTest(newline=newline):
+                value = document_contract.record_section(text.replace("\n", newline), "D01", "choice")
+                self.assertEqual(value, ("Erste Wahl.\n\n" + body).replace("\n", newline))
+
     def test_invalid_records_and_states_are_rejected(self) -> None:
         duplicate = LOG.replace("decision.D02 -->", "decision.D01 -->", 1)
         with self.assertRaisesRegex(ValueError, "Duplicate record identifiers: decision.D01"):

@@ -38,14 +38,25 @@ Pass the story title with `--title`; it is stored as `title` in the overview hea
 4. If the overview has insufficient context, ask the product owner for clarification before producing the analysis. Do not invent requirements. Keep the overview's standard marked sections and identify each requirement, constraint, and acceptance criterion with its code (`R01`, `C01`, `AC01`), as described in the reference. In the analysis, keep assumptions apart from open questions and identify each open question with its code and state (`PA01`, `[open]`); update its state when a decision or a task resolves it.
 5. Before finalizing the tasklist, assess whether implementation complexity needs a design. Create a focused or complete design when useful, then align tasks with it. Do not add a design just to leave empty sections or duplicate the analysis.
 6. Generate the tasklist only after the overview and analysis are sufficient and, where needed, design decisions clarify complex implementation details.
-7. Add decisions only for actual choices with context and consequences. When a choice between alternatives arises, present the options with your recommendation and ask the product owner; record the decision with `Decided by: PO` after the answer. Decide and record it as your own (`Decided by: <agent>`) only when the product owner explicitly delegates that choice. Write each one as a marked record with its code, short title, state, and who decided it, as described in the reference; when a decision replaces another, mark the earlier one as superseded. Keep detailed decisions in the decision log and references to them, by code, in the design.
+7. Record only actual choices. Present alternatives with your recommendation and ask the product owner. After the answer, use `decided_by` set to `PO`. Use your agent name only for a choice explicitly delegated to you. For each new decision, [prepare one UTF-8 JSON file](references/story-docs-reference.md#adding-a-decision) and run `add_decision.py` as shown below. Use the returned code in the design. When a decision replaces another, update the earlier state separately after the append succeeds.
 8. Use `project-story-planning`, when available and needed, to synchronize the project registry after story creation or updates.
 9. Obtain explicit approval before adding operational content to the story README.
+
+## Adding a decision
+
+Use the existing story code and log. Put `title`, `decided_by`, `context`, `choice` and `impact` in a temporary JSON file outside the story. Write the content in the document language. Let the script assign the code and generate all markers.
+
+~~~bash
+python3 "$skill_dir/scripts/add_decision.py" APP-DEMO-001 --project-root "$project_root" --input "$decision_file"
+~~~
+
+For an area layout, use `--docs-root` as for the scaffold. If the command fails, report the reason and resolve it before retrying. Never bypass a refusal by appending a block by hand.
 
 ## Reference map
 
 - `references/story-docs-reference.md`: names, metadata, templates, design criteria, and document responsibilities.
 - `scripts/scaffold_story_docs.py`: repeatable initial scaffold.
+- `scripts/add_decision.py`: append one active decision to an existing v1 log.
 
 ## Operating rules
 
