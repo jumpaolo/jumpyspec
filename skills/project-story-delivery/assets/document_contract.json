@@ -161,6 +161,15 @@
     "debt.story": "Linked story",
     "debt.index": "Index"
   },
+  "overview": {
+    "document": "00_overview.md",
+    "retired": "[retired]",
+    "sections": {
+      "requirements": "story.requirements",
+      "constraints": "story.constraints",
+      "acceptance_criteria": "story.acceptance"
+    }
+  },
   "entries": {
     "story.requirements": {
       "prefix": "R"

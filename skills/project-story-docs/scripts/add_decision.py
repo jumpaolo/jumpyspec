@@ -10,29 +10,13 @@ from pathlib import Path
 import re
 import sys
 
-from document_contract import contract, marker, mask_code, records, require_schema, stable_value
+from document_contract import contract, marker, records, stable_value
 from scaffold_story_docs import validate_codes
+from story_document import check_header, unique_fields, visible_markdown
 
 
 DECISION = contract()["records"]["decision"]
 INPUT_FIELDS = ("title", "decided_by", *DECISION["sections"])
-
-
-def unique_fields(pairs: list[tuple[str, object]]) -> dict:
-    result = {}
-    for key, value in pairs:
-        if key in result:
-            raise ValueError(f"Duplicate input field: {key}")
-        result[key] = value
-    return result
-
-
-def visible_markdown(text: str, source: str) -> str:
-    # A probe after the last line must remain visible for the next marker.
-    visible = mask_code(text + "\nEND")
-    if not visible.endswith("\nEND"):
-        raise ValueError(f"Unclosed code fence in {source}")
-    return visible[:-4]
 
 
 def read_input(path: Path) -> dict[str, str]:
@@ -105,12 +89,7 @@ def append_decision(path: Path, story: str, data: dict[str, str]) -> str:
 
         original = log.read()
         text = original.decode("utf-8")
-        require_schema(text)
-        header = text.split("-->", 1)[0].splitlines()
-        for key, expected in (("story", story), ("file", DECISION["document"])):
-            values = [line.partition(":")[2].strip() for line in header if line.startswith(key + ":")]
-            if values != [expected]:
-                raise ValueError(f"Expected {key}: {expected} in the log header")
+        check_header(text, story, DECISION["document"])
         code = next_code(text)
         newline = "\r\n" if text.startswith("<!--\r\n") else "\n"
         separator = "\n" if text.endswith("\n") else "\n\n"

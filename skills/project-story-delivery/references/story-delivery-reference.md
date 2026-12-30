@@ -34,6 +34,12 @@ The script changes only rows of the marked task tables and finds the task by the
 
 ### Implementation and verification
 
+Use the [overview retirement rule](document-contract.md#retiring-overview-entries)
+for R, C and AC. Only a separate `[retired]` token immediately after a code
+marks a retired entry. Check coverage against active entries. Resolve
+historical references against the full list and flag affected existing
+tasks for review before changing their scope or status.
+
 Stay within the task; avoid unrelated changes and large out-of-scope refactors. Check formal and syntactic validity and relevant executable tests. If checks cannot run, state that explicitly.
 
 ### Open questions and decisions

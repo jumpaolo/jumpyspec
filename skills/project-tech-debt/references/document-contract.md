@@ -66,6 +66,35 @@ two digits, and are never renumbered.
 - **AC01** Search results ignore letter case.
 ```
 
+### Retiring overview entries
+
+For R, C and AC, only the exact first token `[retired]` after the bold
+code marks a retired entry. A space, tab or end of line ends the token.
+Keep every other prefix as ordinary text. No extra header or author
+check is needed. Writers preserve the original text and use a dash,
+optionally followed by a decision code from the same story.
+
+```markdown
+- **R01** Search by title.
+- **R02** [retired] - Search by author.
+- **R03** [retired] - (D05) Search by ISBN.
+```
+
+Readers also accept `- **R03** [retired]` alone or followed directly by
+whitespace and text. `entries()` and `entry()` still expose all codes and
+the original content including any prefix. `overview_entries()` separates
+state, optional decision and text. Use `active_entries()` for new tasks
+and coverage. For numbering use the highest number in each series plus
+one, including retired codes. Never fill gaps or renumber. A duplicate
+across states is still a duplicate.
+
+This v1 rule also applies to historical entries beginning with the exact
+token. Older readers may include them in active totals. No document is
+rewritten on read. Physical deletion loses the evidence needed to reserve
+a number. Other entry types retain their own state rules.
+
+### Open points
+
 An open point starts with its stable state value right after the code:
 `[open]` or `[resolved]` from the `open_point.state` enumeration. A resolved
 point may name what resolved it, a decision or a task, in parentheses.

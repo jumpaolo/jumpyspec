@@ -57,9 +57,51 @@ Standard sections, each preceded by its semantic marker; labels may be translate
 | Constraints | `story.constraints` | `C01`, `C02`, ... |
 | Acceptance criteria | `story.acceptance` | `AC01`, `AC02`, ... |
 
-Write each requirement, constraint, and acceptance criterion as a list item that starts with its code in bold: `- **AC01** Search results ignore letter case.` Codes are unique in the document, use at least two digits, and are never renumbered: a removed entry leaves its code unused. Acceptance criteria state when the story can be considered complete and drive its final verification.
-
 Other sections (for example out of scope, dependencies, or open points) may be added when useful. They carry no marker and are not read by tools. Story dependencies come from the tasklist.
+
+#### Adding overview entries
+
+Use `scripts/add_overview_entries.py` with the story code and `--input`
+pointing to a temporary UTF-8 JSON file. Supply one or more of these
+categories, each containing a non-empty list of texts.
+
+~~~json
+{
+  "requirements": ["Search by title.", "Search by author."],
+  "constraints": ["Keep the original title language."],
+  "acceptance_criteria": ["Ignore case.\nReturn all matching titles."]
+}
+~~~
+
+On a fresh scaffold the script reports `R01, R02, C01, AC01` and writes
+list items such as `- **R01** Search by title.` It replaces only a lone
+`- To be defined` in a requested section. It indents continuation lines.
+Omit codes, state prefixes, blank lines, fences and HTML comments from
+input. Submit only new content. Repeating an addition creates new IDs.
+All categories in a request succeed together or the file stays unchanged.
+
+Each series starts at 01 and continues above its highest number, including
+retired entries, with at least two digits. Never renumber or fill gaps.
+Check the source if a number is ambiguous. A deleted line alone leaves
+no evidence that its number was used.
+
+#### Retiring overview entries
+
+For an agreed withdrawal use `scripts/retire_overview_entry.py` with the
+story code and `--code R03`. Supply `--decision D05` only for a decision
+recorded in the same story. Both overview commands accept `--project-root`
+or `--docs-root` as for the scaffold.
+
+~~~markdown
+- **R03** [retired] - (D05) Search by ISBN.
+~~~
+
+The script keeps the code, position and text. Repeating the same retirement
+leaves the document unchanged. Resolve a conflicting decision with the
+product owner. Existing tasks and historical links stay intact. For new
+tasks and final verification use only active requirements, constraints
+and acceptance criteria. See the [v1 reading rule](document-contract.md#retiring-overview-entries)
+for manually written entries and older readers.
 
 ### 01_analysis.md
 

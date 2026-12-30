@@ -11,6 +11,7 @@ from functools import lru_cache
 import json
 from pathlib import Path
 import re
+from typing import NamedTuple
 
 SCHEMA = "jumpyspec.document/v1"
 
@@ -162,33 +163,77 @@ def section(text: str, key: str) -> re.Match | None:
     return re.compile(r"(?s)## [^\n]*\n(?P<body>.*)").match(text, found[0].start(), end)
 
 
-def entries(text: str, key: str) -> list[str]:
-    """IDs of the identified entries (for example R01) in a marked section, in document order."""
+def _entry_starts(text: str, key: str) -> dict[str, int]:
+    """Map unique codes to absolute offsets of their content in the original document."""
     found = section(text, key)
     if found is None:
-        return []
+        return {}
     prefix = re.escape(contract()["entries"][key]["prefix"])
-    ids = re.findall(rf"(?m)^- \*\*({prefix}\d{{2,}})\*\*", mask_code(found.group("body")))
-    duplicates = sorted({value for value in ids if ids.count(value) > 1})
+    starts = {}
+    duplicates = set()
+    for match in re.finditer(rf"(?m)^- \*\*({prefix}\d{{2,}})\*\*[ \t]*", mask_code(found.group("body"))):
+        if match[1] in starts:
+            duplicates.add(match[1])
+        starts[match[1]] = found.start("body") + match.end()
     if duplicates:
-        raise ValueError(f"Duplicate entry identifiers in {key}: {', '.join(duplicates)}")
-    return ids
+        raise ValueError(f"Duplicate entry identifiers in {key}: {', '.join(sorted(duplicates))}")
+    return starts
+
+
+def entries(text: str, key: str) -> list[str]:
+    """All identified codes in document order, including retired overview entries."""
+    return list(_entry_starts(text, key))
+
+
+def _entry_body(text: str, start: int, key: str) -> str:
+    """Keep Markdown indentation on continuation lines and normalize line endings."""
+    boundary = r"[ \t]*\r?$|- |#|<!--"
+    if key in contract()["overview"]["sections"].values():
+        boundary += r"|[ \t]{0,3}(?:`{3,}|~{3,})"
+    end = re.compile(rf"(?m)^(?:{boundary})").search(text, start)
+    body = text[start:end.start() if end else len(text)]
+    return body.rstrip("\r\n").replace("\r\n", "\n")
 
 
 def entry(text: str, key: str, code: str) -> str | None:
     """Text of one identified entry after its code, continuation lines included."""
-    if code not in entries(text, key):
+    start = _entry_starts(text, key).get(code)
+    if start is None:
         return None
-    found = section(text, key)
-    body = found.group("body")
-    start = re.search(rf"(?m)^- \*\*{re.escape(code)}\*\*[ \t]*", mask_code(body))
-    first, *following = body[start.end():].splitlines()
-    lines = [first]
-    for line in following:
-        if not line.strip() or re.match(r"- |#|<!--", line):
-            break
-        lines.append(line)
-    return "\n".join(line.strip() for line in lines).strip()
+    return "\n".join(line.strip() for line in _entry_body(text, start, key).splitlines()).strip()
+
+
+class OverviewEntry(NamedTuple):
+    code: str
+    state: str
+    decision: str | None
+    text: str
+    start: int  # Offset before any retirement prefix in the original document.
+
+
+def overview_entries(text: str, key: str) -> list[OverviewEntry]:
+    """Read R, C or AC entries. Only a separate leading [retired] token has meaning."""
+    overview = contract()["overview"]
+    if key not in overview["sections"].values():
+        raise ValueError(f"Not an overview entry section: {key}")
+    token = re.compile(re.escape(overview["retired"]) + r"(?=[ \t\n]|$)[ \t]*")
+    separator = re.compile(r"-(?=[ \t\n]|$)[ \t]*(?:\((D\d{2,})\)(?=[ \t\n]|$)[ \t]*)?")
+    result = []
+    for code, start in _entry_starts(text, key).items():
+        body = _entry_body(text, start, key)
+        marker = token.match(body)
+        if marker is None:
+            result.append(OverviewEntry(code, "active", None, body, start))
+            continue
+        detail = separator.match(body, marker.end())
+        offset = detail.end() if detail else marker.end()
+        result.append(OverviewEntry(code, "retired", detail[1] if detail else None, body[offset:], start))
+    return result
+
+
+def active_entries(text: str, key: str) -> list[str]:
+    """Overview codes applicable to new tasks and coverage checks."""
+    return [item.code for item in overview_entries(text, key) if item.state == "active"]
 
 
 def open_point_state(value: str) -> tuple[str, str | None]:

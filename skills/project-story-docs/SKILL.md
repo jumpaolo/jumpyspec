@@ -35,12 +35,29 @@ Pass the story title with `--title`; it is stored as `title` in the overview hea
 1. Establish the codes. If the user names no project, list the existing projects under `_docs` (area folders included) and ask; for a new project ask for its code. Explain the rule to the user in plain words with examples, not as a regular expression: uppercase letters and digits, starting with a letter, in one or more segments separated by hyphens, for example `APP`, `SHOP-WEB` or `MYPREFIX-BILLING2`; do not impose a naming convention. The pattern `^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*$` is for validation only. If no story number is given, use `--next --project-code <code>` instead of choosing one. A given story code must match `^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-[0-9]{3,4}$` and start with the project code.
 2. Use the local scaffold script when the document structure is missing.
 3. Follow `references/story-docs-reference.md` when writing or updating the documents.
-4. If the overview has insufficient context, ask the product owner for clarification before producing the analysis. Do not invent requirements. Keep the overview's standard marked sections and identify each requirement, constraint, and acceptance criterion with its code (`R01`, `C01`, `AC01`), as described in the reference. In the analysis, keep assumptions apart from open questions and identify each open question with its code and state (`PA01`, `[open]`); update its state when a decision or a task resolves it.
+4. If the overview has insufficient context, ask the product owner for clarification before producing the analysis. Do not invent requirements. Write context and objective in the marked sections. Use the overview commands below for requirements, constraints and acceptance criteria. In the analysis, keep assumptions apart from open questions and identify each open question with its code and state (`PA01`, `[open]`); update its state when a decision or a task resolves it.
 5. Before finalizing the tasklist, assess whether implementation complexity needs a design. Create a focused or complete design when useful, then align tasks with it. Do not add a design just to leave empty sections or duplicate the analysis.
 6. Generate the tasklist only after the overview and analysis are sufficient and, where needed, design decisions clarify complex implementation details.
 7. Record only actual choices. Present alternatives with your recommendation and ask the product owner. After the answer, use `decided_by` set to `PO`. Use your agent name only for a choice explicitly delegated to you. For each new decision, [prepare one UTF-8 JSON file](references/story-docs-reference.md#adding-a-decision) and run `add_decision.py` as shown below. Use the returned code in the design. When a decision replaces another, update the earlier state separately after the append succeeds.
 8. Use `project-story-planning`, when available and needed, to synchronize the project registry after story creation or updates.
 9. Obtain explicit approval before adding operational content to the story README.
+
+## Adding or retiring overview entries
+
+For initial content and later additions, choose each category and write
+the text in a [UTF-8 JSON file](references/story-docs-reference.md#adding-overview-entries)
+outside the story. Let the script assign codes. Use the returned IDs for
+traceability. Run the retirement command only for an agreed withdrawal.
+Keep the entry in place. Omit `--decision` if there is no related decision.
+
+~~~bash
+python3 "$skill_dir/scripts/add_overview_entries.py" APP-DEMO-001 --project-root "$project_root" --input "$entries_file"
+python3 "$skill_dir/scripts/retire_overview_entry.py" APP-DEMO-001 --project-root "$project_root" --code R03 --decision D05
+~~~
+
+Use only active R, C and AC entries for new work and coverage. Preserve
+historical references. Resolve any ambiguity before retrying. Never
+bypass a refusal by editing codes or states manually.
 
 ## Adding a decision
 

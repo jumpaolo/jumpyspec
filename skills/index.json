@@ -70,8 +70,12 @@
         "references/document-contract.md",
         "references/story-docs-reference.md",
         "scripts/add_decision.py",
+        "scripts/add_overview_entries.py",
         "scripts/document_contract.py",
+        "scripts/overview.py",
+        "scripts/retire_overview_entry.py",
         "scripts/scaffold_story_docs.py",
+        "scripts/story_document.py",
         "scripts/story_templates.py"
       ]
     },

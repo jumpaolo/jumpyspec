@@ -23,6 +23,7 @@ After verification, use `--status done`; append an actual commit with `--add-com
 
 1. Select one phase or task unless there is an explicit, justified exception.
 2. Read at least the overview, analysis, and tasklist. Consult the decision log for choices that affect the selected work.
+   Exclude retired overview entries from new work and active coverage. Preserve historical references.
 3. Explain the intended changes, affected areas, and dependencies before editing code.
 4. Mark the selected task in progress. For a reopened `[r]` or suspended `[s]` story, an explicitly authorized start/resumption also changes only its planning row to `[~]`, even if the task was already in progress. Later synchronization resumes aggregation.
 5. Implement only the work needed for the selected task.

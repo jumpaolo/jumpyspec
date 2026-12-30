@@ -18,6 +18,27 @@ ENTRIES = ("story.requirements", "story.constraints", "story.acceptance")
 
 
 class OverviewStructureTest(unittest.TestCase):
+    def test_retirement_depends_only_on_the_first_token_and_keeps_source_text(self):
+        for key, prefix in zip(ENTRIES, ("R", "C", "AC")):
+            with self.subTest(key=key):
+                codes = [f"{prefix}{i:02}" for i in range(1, 9)]
+                values = ["[retired]", "[retired] - (D05) Old\n  continued.", "[retired]\tOld",
+                          "[retired] - Old", "[other] Text", "Keep [retired]", "[retired]text", "[RETIRED]"]
+                text = ("<!--\ndocument-schema: jumpyspec.document/v1\n-->\n"
+                        f"<!-- jumpyspec:section {key} -->\n## Custom\n\n"
+                        + "\n".join(f"- **{code}** {value}" for code, value in zip(codes, values)))
+                text = text.replace("\n", "\r\n")
+                items = document_contract.overview_entries(text, key)
+                self.assertEqual(document_contract.entries(text, key), codes)
+                self.assertEqual(document_contract.active_entries(text, key), codes[4:])
+                self.assertEqual([x.text for x in items], ["", "Old\n  continued.", "Old", "Old", *values[4:]])
+                self.assertEqual([x.decision for x in items], [None, "D05"] + [None] * 6)
+                self.assertEqual(document_contract.entry(text, key, codes[1]), "[retired] - (D05) Old\ncontinued.")
+                with self.assertRaisesRegex(ValueError, "Duplicate entry"):
+                    document_contract.active_entries(text.replace(codes[4], codes[0]), key)
+                with self.assertRaisesRegex(ValueError, "Not an overview"):
+                    document_contract.overview_entries(text, "story.open_points")
+
     def scaffold(self, language: str, *args: str) -> tuple[subprocess.CompletedProcess[str], Path]:
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
