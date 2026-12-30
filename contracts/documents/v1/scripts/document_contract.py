@@ -16,9 +16,16 @@ from typing import NamedTuple
 SCHEMA = "jumpyspec.document/v1"
 
 
+def _assets(owner: str) -> Path:
+    """Resolve resources for helpers in scripts/ or scripts/common/."""
+    folder = Path(owner).resolve().parent
+    scripts = folder.parent if folder.name == "common" else folder
+    return scripts.parent / "assets"
+
+
 @lru_cache(maxsize=1)
 def contract() -> dict:
-    return json.loads((Path(__file__).resolve().parent.parent / "assets/document_contract.json").read_text(encoding="utf-8"))
+    return json.loads((_assets(__file__) / "document_contract.json").read_text(encoding="utf-8"))
 
 
 def label(kind: str, key: str) -> str:
@@ -541,7 +548,7 @@ def add_language_argument(parser) -> None:
 
 class TemplateCatalog:
     def __init__(self, owner: str):
-        self.path = Path(owner).resolve().parent.parent / "assets/templates.json"
+        self.path = _assets(owner) / "templates.json"
 
     @lru_cache(maxsize=1)
     def catalog(self) -> dict:

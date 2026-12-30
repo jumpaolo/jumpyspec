@@ -19,7 +19,7 @@ TASK_ROWS = (
     "| [ ] | F01T01 | Implement the catalogue search function. | - | - |\n"
     "| [ ] | F01T02 | Add tests for empty and mixed-case queries. | F01T01 | - |"
 )
-SCAFFOLD = ("project-story-docs", "scaffold_story_docs.py")
+SCAFFOLD = ("project-story-docs", "story_docs.py")
 PLANNING = ("project-story-planning", "update_planning.py")
 STATUS = ("project-story-delivery", "update_tasklist_status.py")
 
@@ -82,7 +82,7 @@ class FirstStoryWalkthroughTest(unittest.TestCase):
         plugin_before = self.plugin_files()
         story = self.project / "_docs/APP-DEMO/APP-DEMO-001"
 
-        self.assert_success(self.run_guide(SCAFFOLD, "APP-DEMO-001", '--project-root "$PROJECT"', "--language en"))
+        self.assert_success(self.run_guide(SCAFFOLD, "scaffold", "APP-DEMO-001", '--project-root "$PROJECT"', "--language en"))
         names = {p.name for p in story.iterdir()}
         self.assertEqual(names, {"00_overview.md", "01_analysis.md", "02_tasklist.md", "03_decision.md", "README.md"})
 
@@ -124,9 +124,9 @@ class FirstStoryWalkthroughTest(unittest.TestCase):
 
     def test_diagnosis_messages_match_the_scripts(self) -> None:
         cases = (
-            (SCAFFOLD, ("app-demo-1", "--project-root", str(self.project), "--language", "en"),
+            (SCAFFOLD, ("scaffold", "app-demo-1", "--project-root", str(self.project), "--language", "en"),
              "error: Invalid story code. Expected the project code, a hyphen and 3 or 4 digits, for example APP-DEMO-001."),
-            (SCAFFOLD, ("APP-DEMO-001", "--project-root", str(self.project), "--language", "IT"),
+            (SCAFFOLD, ("scaffold", "APP-DEMO-001", "--project-root", str(self.project), "--language", "IT"),
              "Invalid language code 'IT': use an ISO 639-1 code of two lowercase letters, such as en or it"),
         )
         for script, args, message in cases:
@@ -137,7 +137,7 @@ class FirstStoryWalkthroughTest(unittest.TestCase):
                 self.assertIn(f"`{message}`", self.guide)
         self.assertFalse((self.project / "_docs").exists())
 
-        scaffold = ("APP-DEMO-001", "--project-root", str(self.project), "--language", "en")
+        scaffold = ("scaffold", "APP-DEMO-001", "--project-root", str(self.project), "--language", "en")
         self.assert_success(self.run_script(SCAFFOLD, *scaffold))
         rerun = self.run_script(SCAFFOLD, *scaffold)
         self.assert_success(rerun)

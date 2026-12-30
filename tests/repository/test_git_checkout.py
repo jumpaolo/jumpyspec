@@ -78,7 +78,7 @@ class GitCheckoutTest(unittest.TestCase):
     def test_skill_scripts_run_from_the_clone_with_the_standard_library_only(self) -> None:
         skills = sorted(p.parent for p in (self.clone / "skills").glob("*/SKILL.md"))
         self.assertEqual(len(skills), 9)
-        for script in sorted(self.clone.glob("skills/*/scripts/*.py")):
+        for script in sorted(self.clone.glob("skills/*/scripts/**/*.py")):
             if '__name__ == "__main__"' not in script.read_text(encoding="utf-8"):
                 continue
             with self.subTest(script=str(script.relative_to(self.clone))):

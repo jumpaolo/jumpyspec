@@ -22,6 +22,8 @@ def main() -> int:
         for name in FILES:
             source = ROOT / "contracts/documents/v1" / name
             destination = ROOT / "skills" / skill / name
+            if skill == "project-story-docs" and name == "scripts/document_contract.py":
+                destination = destination.parent / "common" / destination.name
             if not destination.exists() or destination.read_bytes() != source.read_bytes():
                 stale.append(str(destination.relative_to(ROOT)))
                 if not args.check:

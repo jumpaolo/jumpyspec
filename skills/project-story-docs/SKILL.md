@@ -17,11 +17,15 @@ New scaffolds use semantic IDs independent of translated labels. Read the [docum
 
 ## Quick start
 
+Use `scripts/story_docs.py` as the entry point. Run `--help` at any
+level to discover commands and options. For example, use
+`story_docs.py overview add --help` to check how to supply entries.
+
 ~~~bash
 skill_dir="<absolute-directory-of-this-skill>"
 project_root="<absolute-target-project-root>"
-python3 "$skill_dir/scripts/scaffold_story_docs.py" APP-DEMO-001 --project-root "$project_root" --language en --title "Catalogue text search"
-python3 "$skill_dir/scripts/scaffold_story_docs.py" --next --project-code APP-DEMO --project-root "$project_root" --language en --title "Catalogue export"
+python3 "$skill_dir/scripts/story_docs.py" scaffold APP-DEMO-001 --project-root "$project_root" --language en --title "Catalogue text search"
+python3 "$skill_dir/scripts/story_docs.py" scaffold --next --project-code APP-DEMO --project-root "$project_root" --language en --title "Catalogue export"
 ~~~
 
 For an area layout (`_docs/<area>/<project-code>/`) pass `--docs-root "<absolute-path>/_docs/<area>"` instead of relying on `--project-root`.
@@ -33,26 +37,41 @@ Pass the story title with `--title`; it is stored as `title` in the overview hea
 ## Workflow
 
 1. Establish the codes. If the user names no project, list the existing projects under `_docs` (area folders included) and ask; for a new project ask for its code. Explain the rule to the user in plain words with examples, not as a regular expression: uppercase letters and digits, starting with a letter, in one or more segments separated by hyphens, for example `APP`, `SHOP-WEB` or `MYPREFIX-BILLING2`; do not impose a naming convention. The pattern `^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*$` is for validation only. If no story number is given, use `--next --project-code <code>` instead of choosing one. A given story code must match `^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-[0-9]{3,4}$` and start with the project code.
-2. Use the local scaffold script when the document structure is missing.
+2. Use the local `scaffold` command when the document structure is missing.
 3. Follow `references/story-docs-reference.md` when writing or updating the documents.
 4. If the overview has insufficient context, ask the product owner for clarification before producing the analysis. Do not invent requirements. Write context and objective in the marked sections. Use the overview commands below for requirements, constraints and acceptance criteria. In the analysis, keep assumptions apart from open questions and identify each open question with its code and state (`PA01`, `[open]`); update its state when a decision or a task resolves it.
 5. Before finalizing the tasklist, assess whether implementation complexity needs a design. Create a focused or complete design when useful, then align tasks with it. Do not add a design just to leave empty sections or duplicate the analysis.
 6. Generate the tasklist only after the overview and analysis are sufficient and, where needed, design decisions clarify complex implementation details.
-7. Record only actual choices. Present alternatives with your recommendation and ask the product owner. After the answer, use `decided_by` set to `PO`. Use your agent name only for a choice explicitly delegated to you. For each new decision, [prepare one UTF-8 JSON file](references/story-docs-reference.md#adding-a-decision) and run `add_decision.py` as shown below. Use the returned code in the design. When a decision replaces another, update the earlier state separately after the append succeeds.
+7. Record only actual choices. Present alternatives with your recommendation and ask the product owner. After the answer, use `decided_by` set to `PO`. Use your agent name only for a choice explicitly delegated to you. For each new decision, [prepare one UTF-8 JSON object](references/story-docs-reference.md#adding-a-decision) and run `story_docs.py decision add` as shown below. Use the returned code in the design. When a decision replaces another, update the earlier state separately after the append succeeds.
 8. Use `project-story-planning`, when available and needed, to synchronize the project registry after story creation or updates.
 9. Obtain explicit approval before adding operational content to the story README.
+
+## JSON input
+
+For `decision add` and `overview add` prefer `--input -` when the host can
+send UTF-8 JSON through standard input. Supply exactly one object per
+invocation. If using a file, keep it outside the story and pass its path
+with `--input`. Both sources use the same validation rules. After a
+successful write, use the code or codes printed by the command.
 
 ## Adding or retiring overview entries
 
 For initial content and later additions, choose each category and write
-the text in a [UTF-8 JSON file](references/story-docs-reference.md#adding-overview-entries)
-outside the story. Let the script assign codes. Use the returned IDs for
+the [entry texts](references/story-docs-reference.md#adding-overview-entries)
+in the document language. Let the script assign codes. Use the returned IDs for
 traceability. Run the retirement command only for an agreed withdrawal.
 Keep the entry in place. Omit `--decision` if there is no related decision.
 
 ~~~bash
-python3 "$skill_dir/scripts/add_overview_entries.py" APP-DEMO-001 --project-root "$project_root" --input "$entries_file"
-python3 "$skill_dir/scripts/retire_overview_entry.py" APP-DEMO-001 --project-root "$project_root" --code R03 --decision D05
+python3 "$skill_dir/scripts/story_docs.py" overview add APP-DEMO-001 --project-root "$project_root" --input - <<'JSON'
+{"requirements":["Search by title."],"acceptance_criteria":["Ignore case."]}
+JSON
+~~~
+
+For an existing R03 with a confirmed withdrawal recorded as D05, run
+
+~~~bash
+python3 "$skill_dir/scripts/story_docs.py" overview retire APP-DEMO-001 --project-root "$project_root" --code R03 --decision D05
 ~~~
 
 Use only active R, C and AC entries for new work and coverage. Preserve
@@ -61,10 +80,10 @@ bypass a refusal by editing codes or states manually.
 
 ## Adding a decision
 
-Use the existing story code and log. Put `title`, `decided_by`, `context`, `choice` and `impact` in a temporary JSON file outside the story. Write the content in the document language. Let the script assign the code and generate all markers.
+Use the existing story code and log. Put `title`, `decided_by`, `context`, `choice` and `impact` in a single JSON object. The example uses a UTF-8 file at `$decision_file`. Write the content in the document language. Let the script assign the code and generate all markers.
 
 ~~~bash
-python3 "$skill_dir/scripts/add_decision.py" APP-DEMO-001 --project-root "$project_root" --input "$decision_file"
+python3 "$skill_dir/scripts/story_docs.py" decision add APP-DEMO-001 --project-root "$project_root" --input "$decision_file"
 ~~~
 
 For an area layout, use `--docs-root` as for the scaffold. If the command fails, report the reason and resolve it before retrying. Never bypass a refusal by appending a block by hand.
@@ -72,8 +91,8 @@ For an area layout, use `--docs-root` as for the scaffold. If the command fails,
 ## Reference map
 
 - `references/story-docs-reference.md`: names, metadata, templates, design criteria, and document responsibilities.
-- `scripts/scaffold_story_docs.py`: repeatable initial scaffold.
-- `scripts/add_decision.py`: append one active decision to an existing v1 log.
+- `scripts/story_docs.py` exposes `scaffold`, `decision add`, `overview add` and `overview retire`.
+- [Compatibility and input](references/story-docs-reference.md#command-compatibility) covers older script names and file input.
 
 ## Operating rules
 

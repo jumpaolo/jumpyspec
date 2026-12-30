@@ -61,8 +61,8 @@ Other sections (for example out of scope, dependencies, or open points) may be a
 
 #### Adding overview entries
 
-Use `scripts/add_overview_entries.py` with the story code and `--input`
-pointing to a temporary UTF-8 JSON file. Supply one or more of these
+Use `story_docs.py overview add` with the story code and `--input -`
+for standard input or `--input` followed by the path to a UTF-8 JSON file. Supply one or more of these
 categories, each containing a non-empty list of texts.
 
 ~~~json
@@ -87,7 +87,7 @@ no evidence that its number was used.
 
 #### Retiring overview entries
 
-For an agreed withdrawal use `scripts/retire_overview_entry.py` with the
+For an agreed withdrawal use `story_docs.py overview retire` with the
 story code and `--code R03`. Supply `--decision D05` only for a decision
 recorded in the same story. Both overview commands accept `--project-root`
 or `--docs-root` as for the scaffold.
@@ -155,7 +155,7 @@ Record business, architecture, or development decisions. Each actual decision ha
 
 #### Adding a decision
 
-Once the choice is confirmed, prepare a temporary UTF-8 JSON file outside the story. Set `decision_file` to its absolute path. The file contains exactly five non-empty strings. For example, a product owner might choose how to order search results.
+Once the choice is confirmed, prepare a UTF-8 JSON object containing exactly five non-empty strings. For example, a product owner might choose how to order search results.
 
 ~~~json
 {
@@ -167,8 +167,12 @@ Once the choice is confirmed, prepare a temporary UTF-8 JSON file outside the st
 }
 ~~~
 
+Send the object to `story_docs.py decision add` with `--input -` or save
+it in a temporary file outside the story. For file input, set `decision_file`
+to its absolute path and run
+
 ~~~bash
-python3 "$skill_dir/scripts/add_decision.py" APP-DEMO-001 --project-root "$project_root" --input "$decision_file"
+python3 "$skill_dir/scripts/story_docs.py" decision add APP-DEMO-001 --project-root "$project_root" --input "$decision_file"
 ~~~
 
 Use `--docs-root` for an area layout, just as for the scaffold. Keep `title` and `decided_by` on one line each. Use JSON string escapes such as `\n` for line breaks in the three Markdown bodies. Use `####` or deeper for nested headings. Put sample document markers and higher-level headings inside closed fenced code blocks.
@@ -239,9 +243,30 @@ Relationships:
 
 Collect commands or operational notes useful to the story. Beyond metadata and the minimum scaffold, operational content requires product-owner approval.
 
+## Command compatibility
+
+Run `python3 "$skill_dir/scripts/story_docs.py" --help` from the target
+project. The previous names in `scripts/` remain available for existing
+integrations. Both entry points call the same implementation. Run only
+one of them per operation to avoid adding content twice.
+
+| Previous entry point | Command after `story_docs.py` |
+| --- | --- |
+| `scaffold_story_docs.py` | `scaffold` |
+| `add_decision.py` | `decision add` |
+| `add_overview_entries.py` | `overview add` |
+| `retire_overview_entry.py` | `overview retire` |
+
+For structured input, `--input -` reads UTF-8 bytes through the end of
+standard input. `--input PATH` reads one file. An initial UTF-8 BOM is
+accepted in both cases. Empty input, malformed JSON, duplicate keys and
+unknown fields are rejected before writing. When the shell or host cannot
+send UTF-8 reliably, use a UTF-8 file. A successful command exits with 0.
+Check stderr and the target before retrying a failed command.
+
 ## Initial generation
 
-Use this skill's own `scripts/scaffold_story_docs.py` directly; do not ask the product owner to execute a routine scaffold command.
+Run `scripts/story_docs.py scaffold` directly for routine story creation.
 
 Resolve the script from the installed skill directory, keep the current working directory in the target project, and supply an absolute `--project-root`. Relative paths in the user's repository are not paths to the installed skill.
 

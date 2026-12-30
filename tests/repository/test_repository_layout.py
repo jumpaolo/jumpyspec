@@ -28,7 +28,7 @@ class RepositoryLayoutTest(unittest.TestCase):
             copied = isolated / skill.name
             shutil.copytree(skill, copied,
                             ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store"))
-            for script in sorted((copied / "scripts").glob("*.py")):
+            for script in sorted((copied / "scripts").rglob("*.py")):
                 if '__name__ == "__main__"' not in script.read_text(encoding="utf-8"):
                     continue
                 with self.subTest(skill=skill.name, script=script.name):

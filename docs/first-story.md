@@ -146,7 +146,7 @@ PROJECT="/absolute/path/to/catalogue-demo"
 Create the story documents:
 
 ```sh
-python3 "$JUMPYSPEC/skills/project-story-docs/scripts/scaffold_story_docs.py" APP-DEMO-001 --project-root "$PROJECT" --language en
+python3 "$JUMPYSPEC/skills/project-story-docs/scripts/story_docs.py" scaffold APP-DEMO-001 --project-root "$PROJECT" --language en
 ```
 
 Edit `$PROJECT/_docs/APP-DEMO/APP-DEMO-001/00_overview.md`: replace the
@@ -185,7 +185,7 @@ PowerShell variables, for example:
 ```powershell
 $JUMPYSPEC = "C:\path\to\jumpyspec"
 $PROJECT = "C:\path\to\catalogue-demo"
-py -3 "$JUMPYSPEC\skills\project-story-docs\scripts\scaffold_story_docs.py" APP-DEMO-001 --project-root "$PROJECT" --language en
+py -3 "$JUMPYSPEC\skills\project-story-docs\scripts\story_docs.py" scaffold APP-DEMO-001 --project-root "$PROJECT" --language en
 ```
 
 The other commands follow the same pattern. Windows execution has not yet
