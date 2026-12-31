@@ -1,6 +1,6 @@
 ---
 name: project-story-docs
-description: Create, update, or validate project story documentation under _docs, including overview, analysis, tasklist, decisions, optional implementation design, and the initial folder scaffold.
+description: Create, read, update, or validate project story documentation under _docs, including overview, analysis, tasklist, decisions, optional implementation design, and the initial folder scaffold.
 ---
 
 # Project Story Docs
@@ -45,6 +45,25 @@ Pass the story title with `--title`; it is stored as `title` in the overview hea
 7. Record only actual choices. Present alternatives with your recommendation and ask the product owner. After the answer, use `decided_by` set to `PO`. Use your agent name only for a choice explicitly delegated to you. For each new decision, [prepare one UTF-8 JSON object](references/story-docs-reference.md#adding-a-decision) and run `story_docs.py decision add` as shown below. Use the returned code in the design. When a decision replaces another, update the earlier state separately after the append succeeds.
 8. Use `project-story-planning`, when available and needed, to synchronize the project registry after story creation or updates.
 9. Obtain explicit approval before adding operational content to the story README.
+
+## Reading existing stories
+
+For a focused question, use `get` with the story and item codes. Use
+`list` with filters to discover relevant codes. Follow a PA's explicit
+resolution reference and check whether a decision has been superseded.
+
+~~~bash
+python3 "$skill_dir/scripts/story_docs.py" overview list APP-DEMO-001 --type requirements --state active --project-root "$project_root"
+python3 "$skill_dir/scripts/story_docs.py" overview get APP-DEMO-001 R03 --project-root "$project_root"
+python3 "$skill_dir/scripts/story_docs.py" analysis pa get APP-DEMO-001 PA03 --project-root "$project_root"
+python3 "$skill_dir/scripts/story_docs.py" decision get APP-DEMO-001 D05 --section choice --project-root "$project_root"
+~~~
+
+These [read-only commands](references/story-docs-reference.md#targeted-reads)
+return JSON by default. Use `--format markdown` for display. An empty list
+only describes identified items. Read the surrounding section or full
+document when free notes, dependencies or missing context may affect the
+answer. Keep the required delivery review.
 
 ## JSON input
 
@@ -91,7 +110,7 @@ For an area layout, use `--docs-root` as for the scaffold. If the command fails,
 ## Reference map
 
 - `references/story-docs-reference.md`: names, metadata, templates, design criteria, and document responsibilities.
-- `scripts/story_docs.py` exposes `scaffold`, `decision add`, `overview add` and `overview retire`.
+- `scripts/story_docs.py` exposes `scaffold`, `overview`, `analysis pa` and `decision`. Use `--help` for their operations.
 - [Compatibility and input](references/story-docs-reference.md#command-compatibility) covers older script names and file input.
 
 ## Operating rules

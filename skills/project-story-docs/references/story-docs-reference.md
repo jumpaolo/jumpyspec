@@ -18,6 +18,40 @@ Choosing the codes:
 
 Required files: `00_overview.md`, `01_analysis.md`, `02_tasklist.md`, `03_decision.md`, `README.md`. Optional: `04_design.md`, covering the full implementation or only complex parts.
 
+## Targeted reads
+
+Run `story_docs.py` with one operation below. Replace `STORY` with the
+story code and use `--project-root` or `--docs-root` as for existing edits.
+Reads take no input file. They never update a story or acquire a write lock.
+
+| Operation | Selection |
+| --- | --- |
+| `overview get STORY R03` | One R, C or AC entry including its type, state, text and optional retirement decision. |
+| `overview get STORY --section objective` | Body of `context`, `objective`, `requirements`, `constraints` or `acceptance_criteria`, including free notes. |
+| `overview list STORY` | All entries. Optional filters are `--type requirements\|constraints\|acceptance_criteria` and `--state active\|retired`. |
+| `analysis pa get STORY PA03` | Open point text, state and optional explicit `reference`. Prose citations stay in the text. |
+| `analysis pa list STORY` | Identified questions, optionally filtered with `--state open\|resolved`. |
+| `decision get STORY D05` | Heading, status, author of the choice (`decided_by`), context, choice and impact. Narrow with `--section context\|choice\|impact` or `--field state\|decided_by`. |
+| `decision list STORY` | Codes, states and headings, optionally filtered with `--state active\|superseded\|revoked`. |
+
+Decision results always include the code, state and any declared
+`superseded_by` code. A reference records what the source declares.
+Retrieve the target separately before relying on it. Examples inside
+fenced code blocks do not contribute identifiers.
+
+The default UTF-8 JSON object has `story`, `source` (filename relative to
+the story folder) and `items` in document order. A successful `get` returns
+one item. With `--format markdown` the same selection includes the story
+and filename. Multiline text keeps its continuation indentation.
+
+Successful reads exit with 0, including lists with no matches. Errors
+write diagnostics to stderr and leave stdout empty. Exit codes are 1 for
+I/O or malformed or incomplete data, 2 for invalid arguments, 3 for a
+missing requested item or section, 4 for ambiguous identifiers and 5 for
+a missing or unsupported schema. A document without a requested list's
+required section is incomplete. Check the original document before
+drawing conclusions from errors or from an empty list.
+
 ## Metadata and language
 
 Start each file with:

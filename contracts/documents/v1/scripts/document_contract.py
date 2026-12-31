@@ -16,6 +16,10 @@ from typing import NamedTuple
 SCHEMA = "jumpyspec.document/v1"
 
 
+class AmbiguousIdentifier(ValueError):
+    """Multiple structures claim the same identifier."""
+
+
 def _assets(owner: str) -> Path:
     """Resolve resources for helpers in scripts/ or scripts/common/."""
     folder = Path(owner).resolve().parent
@@ -139,7 +143,7 @@ def _tagged(text: str, kind: str, key: str, pattern: str):
     masked = mask_code(text)
     tags = list(re.finditer(rf"(?m)^<!-- jumpyspec:{kind} {re.escape(key)}(?=[ \t>]|$)[^\r\n]*\r?$", masked))
     if len(tags) > 1:
-        raise ValueError(f"Duplicate semantic identifier: {kind} {key}")
+        raise AmbiguousIdentifier(f"Duplicate semantic identifier: {kind} {key}")
     if not tags:
         return None
     tag = tags[0]
@@ -162,7 +166,7 @@ def headings(text: str, key: str, level: int = 2) -> list[re.Match]:
 def section(text: str, key: str) -> re.Match | None:
     found = headings(text, key)
     if len(found) > 1:
-        raise ValueError(f"Ambiguous section: {key}")
+        raise AmbiguousIdentifier(f"Ambiguous section: {key}")
     if not found:
         return None
     next_heading = re.compile(r"(?m)^## ").search(mask_code(text), found[0].end())
@@ -183,7 +187,7 @@ def _entry_starts(text: str, key: str) -> dict[str, int]:
             duplicates.add(match[1])
         starts[match[1]] = found.start("body") + match.end()
     if duplicates:
-        raise ValueError(f"Duplicate entry identifiers in {key}: {', '.join(sorted(duplicates))}")
+        raise AmbiguousIdentifier(f"Duplicate entry identifiers in {key}: {', '.join(sorted(duplicates))}")
     return starts
 
 
@@ -192,10 +196,10 @@ def entries(text: str, key: str) -> list[str]:
     return list(_entry_starts(text, key))
 
 
-def _entry_body(text: str, start: int, key: str) -> str:
+def _entry_body(text: str, start: int, key: str, *, stop_at_fence: bool = False) -> str:
     """Keep Markdown indentation on continuation lines and normalize line endings."""
     boundary = r"[ \t]*\r?$|- |#|<!--"
-    if key in contract()["overview"]["sections"].values():
+    if stop_at_fence or key in contract()["overview"]["sections"].values():
         boundary += r"|[ \t]{0,3}(?:`{3,}|~{3,})"
     end = re.compile(rf"(?m)^(?:{boundary})").search(text, start)
     body = text[start:end.start() if end else len(text)]
@@ -243,8 +247,8 @@ def active_entries(text: str, key: str) -> list[str]:
     return [item.code for item in overview_entries(text, key) if item.state == "active"]
 
 
-def open_point_state(value: str) -> tuple[str, str | None]:
-    """Read the state that opens an open-point entry, '[resolved] - (D07) ...': (state key, reference)."""
+def open_point_parts(value: str) -> tuple[str, str | None, str]:
+    """Split an open point into the state key, optional reference and remaining prose."""
     found = re.match(r"\[([a-z][a-z_]*)\](?:[ \t]+-[ \t]+(?:\(([^)]*)\))?)?", value)
     if found is None:
         raise ValueError(f"Open point without a state: {value}")
@@ -253,7 +257,20 @@ def open_point_state(value: str) -> tuple[str, str | None]:
     reference = found[2].strip() if found[2] is not None else None
     if reference is not None and (found[1] != "resolved" or not re.fullmatch(r"D\d{2,}|F\d{2,}T\d{2,}", reference)):
         raise ValueError(f"Invalid open point reference: {value}")
-    return found[1], reference
+    return found[1], reference, value[found.end():].lstrip(" \t")
+
+
+def open_point_state(value: str) -> tuple[str, str | None]:
+    """Read the state that opens an open-point entry, '[resolved] - (D07) ...': (state key, reference)."""
+    state, reference, _ = open_point_parts(value)
+    return state, reference
+
+
+def open_point_bodies(text: str) -> dict[str, str]:
+    """Keep Markdown continuations and the structured prefix, excluding adjacent examples."""
+    key = "story.open_points"
+    return {code: _entry_body(text, start, key, stop_at_fence=True)
+            for code, start in _entry_starts(text, key).items()}
 
 
 TASK_TABLE = re.compile(r"(?m)^<!-- jumpyspec:table (story\.tasks\.F\d{2})(?=[ \t])[^\r\n]*\r?$")
@@ -327,16 +344,20 @@ def phase_state(states: list[str]) -> tuple[str | None, bool]:
     return "todo", False
 
 
-def records(text: str, kind: str = "decision") -> list[str]:
-    """IDs of the marked records (for example D01) in document order; each marker precedes a level-2 heading."""
+def record_headings(text: str, kind: str = "decision") -> dict[str, str]:
+    """Map marked record IDs to their display headings, independently of label language."""
     prefix = re.escape(contract()["records"][kind]["prefix"])
     found = re.findall(rf"(?m)^<!-- jumpyspec:entry {re.escape(kind)}\.({prefix}\d{{2,}}) -->[ \t]*\r?$", mask_code(text))
     duplicates = sorted({value for value in found if found.count(value) > 1})
     if duplicates:
-        raise ValueError(f"Duplicate record identifiers: {', '.join(f'{kind}.{d}' for d in duplicates)}")
-    for record in found:
-        _tagged(text, "entry", f"{kind}.{record}", r"^## [^\r\n]+\r?$")
-    return found
+        raise AmbiguousIdentifier(f"Duplicate record identifiers: {', '.join(f'{kind}.{d}' for d in duplicates)}")
+    return {record: _tagged(text, "entry", f"{kind}.{record}", r"^## ([^\r\n]+)\r?$")[1]
+            for record in found}
+
+
+def records(text: str, kind: str = "decision") -> list[str]:
+    """IDs of the marked records (for example D01) in document order."""
+    return list(record_headings(text, kind))
 
 
 def _record_block(text: str, record: str, kind: str) -> tuple[int, int] | None:
